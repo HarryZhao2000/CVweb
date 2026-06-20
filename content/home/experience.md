@@ -60,15 +60,6 @@ experience:
     date_end: '2022-01-01'
     description: Participated in the Google Open Source Blockly Teaching Cases Data Systems project.
 
-  - title: Data Scientist Internship
-    company: Hangzhou Yunge Data Technology Co., Ltd
-    company_url: ''
-    company_logo: org-ygsj
-    location: China
-    date_start: '2019-08-01'
-    date_end: '2019-09-01'
-    description: Participated in the development of Instant messenger-based roadside assistance system.
-
 design:
   columns: '2'
 ---

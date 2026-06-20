@@ -13,7 +13,7 @@ subtitle:
 
 content:
   # Automatically link email and phone or display as text?
-  autolink: true
+  autolink: false
   
   # Email form provider
   form:
@@ -25,15 +25,7 @@ content:
       captcha: false
 
   # Contact details (edit or remove options as required)
-  email: HaoranZhao2024@u.northwestern.edu
-  phone: 445 208 8781
-  address:
-    street: 1720 Central St
-    city: Evanston
-    region: IL
-    postcode: '60201'
-    country: United States
-    country_code: US
+  email: "haoran.zhao.2 [AT] student.unimelb.edu.au"
 
 design:
   columns: '2'

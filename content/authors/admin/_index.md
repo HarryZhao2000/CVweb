@@ -1,45 +1,47 @@
 ---
 title: Haoran Zhao
-role: Graduate Student of Computer Science
+role: PhD Student at the University of Melbourne
 avatar_filename: avatar.jpg
-bio: My research interests include machine learning, deep learning and data
-  analysis.
+bio: My research interests focus on multimodal learning, large language models,
+  trustworthiness, and representation geometry.
 interests:
-  - Machine Learning
-  - Deep Learning
-  - Data Analysis
-  - LLMs
-  - AI4Science
+  - Multimodal Learning
+  - Large Language Models
+  - Trustworthiness
+  - Representation Geometry
 social:
   - icon: envelope
     icon_pack: fas
     link: /#contact
   - icon: github
     icon_pack: fab
-    link: https://github.com/HarryZhao2000
+    link: http://github.com/HaoranZhao2000
   - icon: linkedin
     icon_pack: fab
     link: https://www.linkedin.com/in/haoranzhaods
 organizations:
-  - name: Northwestern University
-    url: https://www.northwestern.edu/
+  - name: University of Melbourne
+    url: https://www.unimelb.edu.au/
 education:
   courses:
+    - course: PhD in Computer Science
+      institution: University of Melbourne
+      year: "2025 - Present"
     - course: Master of Science in Computer Science
       institution: Northwestern University
-      year: 2025
+      year: 2024
     - course: Bachelor of Science in Data Science
       institution: Drexel University
       year: 2023
     - course: Bachelor of Engineering in Computer Science
       institution: Lanzhou University
       year: 2021
-email: HaoranZhao2024@u.northwestern.edu
+email: "haoran.zhao.2 [AT] student.unimelb.edu.au"
 superuser: true
 highlight_name: true
 ---
-Haoran Zhao is a master student at Northwestern University majoring in Computer Science.\
+Haoran Zhao is a PhD student at the University of Melbourne advised by [Dr. Caren Han](https://drcarenhan.github.io/). He received his M.S. in Computer Science from Northwestern University in December 2024.\
 \
-He is incredibly insightful when confronting challenges and works immediately to solve them. He is always open minded to new opportunities and is more than able to address complex situations with strategy and confidence.
+His research focuses on multimodal learning, large language models, trustworthy AI, and the geometry of model representations. He is particularly interested in understanding how geometric structure shapes model behavior and how it can guide more reliable adaptation and alignment.
 
-{{< icon name="download" pack="fas" >}} Download my {{< staticref "uploads/Haoran_Zhao_ComputerScience_Northwestern.pdf" "newtab" >}}resumé{{< /staticref >}}.
+{{< icon name="download" pack="fas" >}} Download my {{< staticref "uploads/Haoran_Zhao_CV.pdf" "newtab" >}}resumé{{< /staticref >}}.

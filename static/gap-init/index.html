@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gap-Init | Geometry-Guided Initialization for PEFT</title>
+  <meta name="description" content="Gap-Init is a geometry-aware initialization strategy for stable rank-1 LoRA adaptation in multimodal large language models.">
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #5b6475;
+      --line: #d7dce5;
+      --paper: #fbfcfe;
+      --panel: #ffffff;
+      --accent: #1f6feb;
+      --accent-strong: #0b4fb3;
+      --warm: #b45309;
+      --soft-blue: #eaf2ff;
+      --soft-green: #eaf8f0;
+      --soft-warm: #fff3df;
+      --code-bg: #121826;
+      --code-text: #edf2ff;
+      --shadow: 0 16px 42px rgba(23, 32, 51, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      color: var(--accent-strong);
+      text-decoration: underline;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid rgba(215, 220, 229, 0.85);
+      background: rgba(251, 252, 254, 0.92);
+      backdrop-filter: blur(12px);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 13px 22px;
+    }
+
+    .brand {
+      color: var(--ink);
+      font-weight: 750;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
+    .navlinks {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      color: var(--muted);
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .navlinks a {
+      color: var(--muted);
+    }
+
+    .hero {
+      border-bottom: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 14% 12%, rgba(31, 111, 235, 0.1), transparent 32%),
+        linear-gradient(180deg, #ffffff 0%, #f4f7fb 100%);
+    }
+
+    .hero-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(360px, 0.88fr);
+      gap: 42px;
+      align-items: center;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 72px 22px 54px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      margin-bottom: 16px;
+      padding: 6px 10px;
+      border: 1px solid rgba(31, 111, 235, 0.2);
+      border-radius: 999px;
+      color: var(--accent-strong);
+      background: var(--soft-blue);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    h1 {
+      max-width: 850px;
+      margin: 0;
+      font-size: clamp(38px, 5.8vw, 72px);
+      line-height: 0.98;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      max-width: 760px;
+      margin: 22px 0 0;
+      color: var(--muted);
+      font-size: 19px;
+      line-height: 1.55;
+    }
+
+    .authors {
+      margin: 18px 0 0;
+      color: var(--ink);
+      font-size: 15px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 10px 15px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      color: var(--ink);
+      background: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(23, 32, 51, 0.06);
+    }
+
+    .button:hover {
+      text-decoration: none;
+      border-color: rgba(31, 111, 235, 0.35);
+    }
+
+    .button.primary {
+      color: #fff;
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    .button.primary:hover {
+      color: #fff;
+      background: var(--accent-strong);
+    }
+
+    .hero-figure {
+      margin: 0;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 5px;
+    }
+
+    .hero-figure figcaption {
+      margin: 10px 4px 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 46px 22px 72px;
+    }
+
+    section {
+      margin-top: 54px;
+    }
+
+    section:first-child {
+      margin-top: 0;
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 30px;
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      line-height: 1.3;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 850px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .metric {
+      min-height: 118px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: 0 10px 28px rgba(23, 32, 51, 0.05);
+    }
+
+    .metric strong {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--accent-strong);
+      font-size: 25px;
+      line-height: 1;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.38;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 26px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: 0 10px 28px rgba(23, 32, 51, 0.05);
+    }
+
+    .panel.pad {
+      padding: 22px;
+    }
+
+    .steps {
+      display: grid;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr);
+      gap: 12px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      color: var(--accent-strong);
+      background: var(--soft-blue);
+      font-weight: 800;
+    }
+
+    .step p,
+    .panel p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    pre {
+      overflow: auto;
+      margin: 0;
+      padding: 18px;
+      border-radius: 8px;
+      color: var(--code-text);
+      background: var(--code-bg);
+      font-size: 13px;
+      line-height: 1.55;
+      white-space: pre;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    th {
+      color: var(--muted);
+      background: #f6f8fb;
+      font-weight: 750;
+    }
+
+    .best {
+      color: var(--accent-strong);
+      font-weight: 800;
+    }
+
+    .quickstart {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .command {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .command p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .command code {
+      display: block;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 7px;
+      color: var(--code-text);
+      background: var(--code-bg);
+      font-size: 12px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .citation {
+      margin-top: 18px;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      background: #fff;
+    }
+
+    .footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 22px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .hero-inner,
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+
+      .metric-grid,
+      .quickstart {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .navlinks {
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .hero-inner {
+        padding-top: 44px;
+      }
+
+      .metric-grid,
+      .quickstart {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 38px;
+      }
+
+      .subtitle {
+        font-size: 17px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav" aria-label="Project navigation">
+      <a class="brand" href="#top">Gap-Init</a>
+      <div class="navlinks">
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#quickstart">Quick Start</a>
+        <a href="#citation">Citation</a>
+      </div>
+    </nav>
+  </header>
+
+  <section class="hero" id="top">
+    <div class="hero-inner">
+      <div>
+        <div class="eyebrow">Accepted at ICML 2026</div>
+        <h1>When Is Rank-1 Enough?</h1>
+        <p class="subtitle">Geometry-guided initialization for parameter-efficient fine-tuning of multimodal large language models.</p>
+        <p class="authors">Haoran Zhao, Soyeon Caren Han, and Eduard Hovy<br>The University of Melbourne</p>
+        <div class="actions">
+          <a class="button primary" href="https://openreview.net/pdf?id=Umu6IsAUbS">Paper PDF</a>
+          <a class="button" href="https://github.com/HaoranZhao2000/Gap-Init">Code</a>
+          <a class="button" href="https://haoranzhao.com">Author Site</a>
+        </div>
+      </div>
+      <figure class="hero-figure">
+        <img src="assets/teaser.png" alt="Gap-Init aligns rank-1 LoRA updates with the modality-gap direction.">
+        <figcaption>Gap-Init aligns rank-1 LoRA updates with the modality-gap direction, restoring gradient flow along the geometry-salient axis.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <main>
+    <section aria-labelledby="overview-title">
+      <h2 id="overview-title">Overview</h2>
+      <p class="lead">Gap-Init is a geometry-aware initialization strategy that enables stable and effective rank-1 LoRA adaptation for multimodal large language models. It estimates a modality-gap vector from a small calibration set, aligns the LoRA update direction with this geometry-salient axis, and preserves the pretrained model behavior at initialization.</p>
+      <div class="metric-grid" aria-label="Key results">
+        <div class="metric">
+          <strong>140.59</strong>
+          <span>CIDEr with rank-1 Gap-Init on COCO captioning.</span>
+        </div>
+        <div class="metric">
+          <strong>8x</strong>
+          <span>Fewer LoRA parameters than rank-8 while matching or surpassing performance.</span>
+        </div>
+        <div class="metric">
+          <strong>256</strong>
+          <span>Calibration samples are enough for the training-free initialization step.</span>
+        </div>
+        <div class="metric">
+          <strong>1.44</strong>
+          <span>CIDEr standard deviation across seeds, down from 7.10.</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="method" aria-labelledby="method-title">
+      <div class="two-col">
+        <div>
+          <h2 id="method-title">Method</h2>
+          <p class="lead">Random rank-1 LoRA directions are almost surely orthogonal to the modality-gap axis in high-dimensional spaces. Gap-Init uses this geometry to choose an update direction that receives meaningful gradient signal from the start.</p>
+          <div class="steps">
+            <div class="step">
+              <span class="num">1</span>
+              <div>
+                <h3>Identify the modality gap</h3>
+                <p>Estimate the translation-like mismatch between vision and text representations from a small calibration set.</p>
+              </div>
+            </div>
+            <div class="step">
+              <span class="num">2</span>
+              <div>
+                <h3>Align rank-1 LoRA</h3>
+                <p>Set the LoRA B matrix to the normalized gap direction while keeping A at zero.</p>
+              </div>
+            </div>
+            <div class="step">
+              <span class="num">3</span>
+              <div>
+                <h3>Restore gradient flow</h3>
+                <p>The update direction now projects onto the geometry-salient axis instead of collapsing into near-orthogonality.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <pre><code>Input:  Pretrained MLLM, calibration set D_cal, LoRA rank r
+Output: Initialized LoRA matrices (B, A)
+
+1. Extract aligned embeddings:
+   z_v = projection(vision_encoder(x_img))
+   z_t = text_encoder(x_txt)
+   g_i = z_t - z_v
+
+2. Estimate layer-wise gaps:
+   g_l = mean(smooth(g_i))
+
+3. Initialize LoRA:
+   B[:, 0] = g / ||g||
+   A = 0
+
+Return (B, A)</code></pre>
+      </div>
+    </section>
+
+    <section id="results" aria-labelledby="results-title">
+      <h2 id="results-title">Results</h2>
+      <p class="lead">Gap-Init turns rank-1 LoRA from an unstable low-rank bottleneck into a competitive adaptation regime.</p>
+      <div class="two-col" style="margin-top: 20px;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Configuration</th>
+                <th>CIDEr</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Naive + Random Init</td>
+                <td>98.08</td>
+              </tr>
+              <tr>
+                <td>GG-Safe + Random Init</td>
+                <td>102.15</td>
+              </tr>
+              <tr>
+                <td>GG-Safe + Gap-Init</td>
+                <td>140.06</td>
+              </tr>
+              <tr>
+                <td><span class="best">Naive + Gap-Init</span></td>
+                <td><span class="best">140.59</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Noise Level</th>
+                <th>CIDEr</th>
+                <th>BLEU-4</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>0.0</td>
+                <td>141.84</td>
+                <td>42.55</td>
+              </tr>
+              <tr>
+                <td>0.2</td>
+                <td>140.04</td>
+                <td>41.62</td>
+              </tr>
+              <tr>
+                <td>0.6</td>
+                <td><span class="best">142.00</span></td>
+                <td><span class="best">43.43</span></td>
+              </tr>
+              <tr>
+                <td>1.0</td>
+                <td>133.45</td>
+                <td>39.62</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart" aria-labelledby="quickstart-title">
+      <h2 id="quickstart-title">Quick Start</h2>
+      <p class="lead">The codebase supports gap-vector diagnostics, Gap-Init training, and evaluation for captioning and VQA experiments.</p>
+      <div class="quickstart">
+        <div class="command">
+          <h3>Install</h3>
+          <p>Create the project environment.</p>
+          <code>git clone https://github.com/HaoranZhao2000/Gap-Init.git
+cd Gap-Init
+conda env create -f environment.yml
+conda activate gapinit</code>
+        </div>
+        <div class="command">
+          <h3>Extract gaps</h3>
+          <p>Estimate gap vectors from a calibration set.</p>
+          <code>python run_diagnostics_master.py \
+  --config configs/gap_init_rank1_naive.yaml \
+  --target_module text \
+  --num_samples 256</code>
+        </div>
+        <div class="command">
+          <h3>Train and evaluate</h3>
+          <p>Run rank-1 Gap-Init adaptation.</p>
+          <code>python train_caption_master.py \
+  --config configs/gap_init_rank1_naive.yaml \
+  --seed 42
+
+python eval_master.py \
+  --model_path output/gap_init_rank1_naive_seed42 \
+  --task caption</code>
+        </div>
+      </div>
+    </section>
+
+    <section id="citation" aria-labelledby="citation-title">
+      <h2 id="citation-title">Citation</h2>
+      <p class="lead">If you find this work useful, please cite the paper.</p>
+      <pre class="citation"><code>@inproceedings{zhao2026rank,
+  title={When Is Rank-1 Enough? Geometry-Guided Initialization for Parameter-Efficient Fine-Tuning},
+  author={Zhao, Haoran and Han, Soyeon Caren and Hovy, Eduard},
+  booktitle={Forty-third International Conference on Machine Learning},
+  year={2026},
+  url={https://openreview.net/pdf?id=Umu6IsAUbS}
+}</code></pre>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      Gap-Init is released under the MIT License. Project page content is adapted from the public repository README.
+    </div>
+  </footer>
+</body>
+</html>

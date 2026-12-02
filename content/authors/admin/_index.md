@@ -40,8 +40,8 @@ email: "haoran.zhao.2 [AT] student.unimelb.edu.au"
 superuser: true
 highlight_name: true
 ---
-Haoran Zhao is a PhD student at the University of Melbourne advised by [Dr. Caren Han](https://drcarenhan.github.io/). He received his M.S. in Computer Science from Northwestern University in December 2024.\
-\
+Haoran Zhao is a PhD student in Computer Science at the University of Melbourne. His principal supervisor is [Soyeon Caren Han](https://drcarenhan.github.io/) and his co-supervisor is [Eduard Hovy](https://www.melbconnect.com.au/eduard-hovy). He received his M.S. in Computer Science from Northwestern University in December 2024.
+
 His research focuses on multimodal learning, large language models, trustworthy AI, and the geometry of model representations. He is particularly interested in understanding how geometric structure shapes model behavior and how it can guide more reliable adaptation and alignment.
 
-{{< icon name="download" pack="fas" >}} Download my {{< staticref "uploads/Haoran_Zhao_CV.pdf" "newtab" >}}resumé{{< /staticref >}}.
+{{< icon name="download" pack="fas" >}} Download my {{< staticref "uploads/Haoran_Zhao_CV.pdf" "newtab" >}}CV (PDF){{< /staticref >}}.

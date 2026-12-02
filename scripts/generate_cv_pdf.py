@@ -30,15 +30,15 @@ def link(url, label=None):
 
 def section(title, styles):
     return [
-        Spacer(1, 6),
+        Spacer(1, 4),
         p(title.upper(), styles["section"]),
-        HRFlowable(width="100%", thickness=0.7, color=colors.black, spaceAfter=4),
+        HRFlowable(width="100%", thickness=0.7, color=colors.black, spaceAfter=2),
     ]
 
 
 def entry(title, meta, bullets, styles):
     rows = [[p(f"<b>{escape(title)}</b>", styles["body"]), p(escape(meta), styles["date"])]]
-    table = Table(rows, colWidths=[4.55 * inch, 2.0 * inch], hAlign="LEFT")
+    table = Table(rows, colWidths=[5.8 * inch, 1.4 * inch], hAlign="LEFT")
     table.setStyle(
         TableStyle(
             [
@@ -53,7 +53,7 @@ def entry(title, meta, bullets, styles):
     flow = [table]
     for bullet in bullets:
         flow.append(Paragraph(escape(bullet), styles["bullet"], bulletText="-"))
-    flow.append(Spacer(1, 3))
+    flow.append(Spacer(1, 2))
     return flow
 
 
@@ -115,12 +115,13 @@ def build():
             leading=10.0,
             leftIndent=12,
             firstLineIndent=-7,
-            spaceAfter=1.5,
+            spaceAfter=1,
         ),
     }
 
     story = [
         p("Haoran Zhao", styles["name"]),
+        p("PhD Student in Computer Science, The University of Melbourne", styles["contact"]),
         p(
             "haoran.zhao.2 [AT] student.unimelb.edu.au | "
             f"{link('https://haoranzhao.com', 'haoranzhao.com')} | "
@@ -134,7 +135,7 @@ def build():
     story += entry(
         "University of Melbourne | Melbourne, Australia",
         "Sep 2025 - Present",
-        ["PhD in Computer Science. Advisor: Dr. Soyeon Caren Han."],
+        ["PhD in Computer Science. Principal supervisor: Soyeon Caren Han. Co-supervisor: Eduard Hovy."],
         styles,
     )
     story += entry(
@@ -162,6 +163,53 @@ def build():
             "Multimodal learning, large language models, trustworthy AI, parameter-efficient fine-tuning, "
             "and the geometry of model representations.",
             styles["body"],
+        )
+    )
+
+    story += section("Publications", styles)
+    story.append(
+        publication(
+            "Zhao, H., Xiang, B., Park, S., Hovy, E., &amp; Han, C. (2027). "
+            "<b>SemanticStress: A Dose-Controlled Benchmark for Visual-Semantic Grounding.</b> "
+            "WACV 2027 (accepted). " + link("https://arxiv.org/abs/2612.01508"),
+            styles,
+        )
+    )
+    story.append(
+        publication(
+            "Zhao, H., Han, C., &amp; Hovy, E. (2027). "
+            "<b>Latent Semantic Stress in Behaviorally Correct Vision-Language Decisions.</b> "
+            "AAAI 2027 (accepted). " + link("https://arxiv.org/abs/2612.01531"),
+            styles,
+        )
+    )
+    story.append(
+        publication(
+            "Zhao, H., Han, S. C., &amp; Hovy, E. (2026). <b>When Is Rank-1 Enough? Geometry-Guided Initialization for Parameter-Efficient Fine-Tuning.</b> ICML 2026. "
+            + link("https://openreview.net/pdf?id=Umu6IsAUbS"),
+            styles,
+        )
+    )
+    story.append(
+        publication(
+            "Shu, D., Zhao, H., Liu, X., Demeter, D., Du, M., &amp; Zhang, Y. (2024). <b>LawLLM: Law Large Language Model for the US Legal System.</b> CIKM 2024. "
+            + link("https://arxiv.org/abs/2407.21065"),
+            styles,
+        )
+    )
+    story.append(
+        publication(
+            "Greenberg, J., McClellan, S., Zhao, X., Kellner, E. J., Venator, D., Zhao, H., Shen, J., Hu, X., &amp; An, Y. (2022). "
+            "<b>Materials Science Ontology Design with an Analytico-Synthetic Facet Analysis Framework.</b> MTSR 2022. "
+            + link("http://arxiv.org/abs/2211.10407"),
+            styles,
+        )
+    )
+    story.append(
+        publication(
+            "Zhao, H., Li, Z., &amp; Xu, S. (2021). <b>Computer dynamic model and time series prediction of air by LSTM recurrent neural network.</b> ICECCE 2021. "
+            + link("https://doi.org/10.1088/1742-6596/2033/1/012085"),
+            styles,
         )
     )
 
@@ -204,37 +252,6 @@ def build():
             "Applied mathematical modeling to simulations including epidemic transmission, visual sorting algorithms, and strategic games.",
         ],
         styles,
-    )
-
-    story += section("Publications", styles)
-    story.append(
-        publication(
-            "Zhao, H., Han, S. C., &amp; Hovy, E. (2026). <b>When Is Rank-1 Enough? Geometry-Guided Initialization for Parameter-Efficient Fine-Tuning.</b> ICML 2026. "
-            + link("https://openreview.net/pdf?id=Umu6IsAUbS"),
-            styles,
-        )
-    )
-    story.append(
-        publication(
-            "Shu, D., Zhao, H., Liu, X., Demeter, D., Du, M., &amp; Zhang, Y. (2024). <b>LawLLM: Law Large Language Model for the US Legal System.</b> CIKM 2024. "
-            + link("https://arxiv.org/abs/2407.21065"),
-            styles,
-        )
-    )
-    story.append(
-        publication(
-            "Greenberg, J., McClellan, S., Zhao, X., Kellner, E. J., Venator, D., Zhao, H., Shen, J., Hu, X., &amp; An, Y. (2022). "
-            "<b>Materials Science Ontology Design with an Analytico-Synthetic Facet Analysis Framework.</b> MTSR 2022. "
-            + link("http://arxiv.org/abs/2211.10407"),
-            styles,
-        )
-    )
-    story.append(
-        publication(
-            "Zhao, H., Li, Z., &amp; Xu, S. (2021). <b>Computer dynamic model and time series prediction of air by LSTM recurrent neural network.</b> ICECCE 2021. "
-            + link("https://doi.org/10.1088/1742-6596/2033/1/012085"),
-            styles,
-        )
     )
 
     story += section("Industry Experience", styles)

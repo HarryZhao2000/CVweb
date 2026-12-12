@@ -1,0 +1,601 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Cloud Computing | Haoran Zhao</title><link>https://haoranzhao.com/oldversion/tag/cloud-computing/</link><atom:link href="https://haoranzhao.com/oldversion/tag/cloud-computing/index.xml" rel="self" type="application/rss+xml"/><description>Cloud Computing</description><generator>Wowchemy (https://wowchemy.com)</generator><language>en-us</language><lastBuildDate>Tue, 18 May 2021 16:47:03 +0000</lastBuildDate><image><url>https://haoranzhao.com/oldversion/media/icon_hu0b7a4cb9992c9ac0e91bd28ffd38dd00_9727_512x512_fill_lanczos_center_3.png</url><title>Cloud Computing</title><link>https://haoranzhao.com/oldversion/tag/cloud-computing/</link></image><item><title>The research of muti-feature classification of Lanzhou air quality based on random forest model on pyspark environment</title><link>https://haoranzhao.com/oldversion/post/the-research-of-muti-feature-classification-of-lanzhou-air-quality-based-on-random-forest-model-on-pyspark-environment/</link><pubDate>Tue, 18 May 2021 16:47:03 +0000</pubDate><guid>https://haoranzhao.com/oldversion/post/the-research-of-muti-feature-classification-of-lanzhou-air-quality-based-on-random-forest-model-on-pyspark-environment/</guid><description>&lt;p>&lt;a href="https://colab.research.google.com/drive/1v_zYDBG8ruGYCBb8JMfSFaYcVjg2_iLA?usp=sharing" target="_blank" rel="noopener">Code on colab here&lt;/a>&lt;/p>
+&lt;h2 id="abstract">Abstract&lt;/h2>
+&lt;p>As society progresses, air quality is becoming an increasing concern in people&amp;rsquo;s lives. We selected hourly recorded data from Lanzhou, China, between 13 May 2014 and 18 April 2020 as the training and test sets. The data itself was first explored by exploratory analysis and pre-processing, exploring the data itself through visualisation and other means and selecting appropriate feature values to put into the subsequent training. A random forest classification model was then built using pyspark and MLlib packages, and the model was trained and evaluated. After finding the optimal combination of parameters through parameter search, the model eventually made classification predictions for this dataset with an accuracy of 0.64. The experimental results show that the random forest classification model has good performance in predicting the air quality in Lanzhou city and has good application prospects.&lt;/p>
+&lt;h2 id="1-introduction">1. Introduction&lt;/h2>
+&lt;p>With the continuous improvement of people&amp;rsquo;s production and living standards in today&amp;rsquo;s society, environmental issues have gradually come into people&amp;rsquo;s view&lt;sup>[1]&lt;/sup>. Lanzhou City, Gansu Province, is an ancient cultural city with a history of 2200 years. For a long time, as an essential industrial base and comprehensive transportation hub in the northwest, one of the critical central cities in the western region, and a vital node city of the Silk Road Economic Belt, Lanzhou has played an indispensable role in the political, economic and cultural development of the northwest&lt;sup>[2]&lt;/sup>. At the same time, as a city standing in the northwest, it also inevitably receives a certain amount of environmental impact&lt;sup>[3]&lt;/sup>. Nowadays, environmental problems are becoming more serious, especially in spring, when Lanzhou receives dust storms and other climatic causes&lt;sup>[4]&lt;/sup>&lt;sup>[5]&lt;/sup>. In order to further reveal and manage the pollution situation of air quality in Lanzhou, it is necessary to understand the trend of air change, get timely, accurate and comprehensive air quality information, and make a precise prediction of air quality.&lt;/p>
+&lt;p>This project focuses on using hourly real-time weather data to predict air pollution levels. This problem is a classification problem, and we approached the task by classifying each hour using the models in pyspark&amp;rsquo;s MLlib. We tested many model and chose RandomForestClassifier to meet the requirements of this problem&lt;sup>[6]&lt;/sup>. pyspark dataframe reads the dataset and fills in all missing values with means to ensure consistency of the data. Finally, we also used visualisation to explore which factors were more relevant to the classification of air quality levels and compared the performance of pyspark.ml with that of sklearn.&lt;/p>
+&lt;p>For this problem, we used two datasets: the hourly air quality data of Lanzhou, China, and the other is the hourly record of weather information of Lanzhou, China. These two datasets contain data from May 13, 2014, to April 18, 2020, which are 50043 hourly data records in total.&lt;/p>
+&lt;p>Through exploratory analysis of the data, we drew a distribution of classes, a distribution of features, a box plot of features and a heat map of correlations. By analysing these plots, we found correlations between each explanatory variable and class as well as some insignificant &lt;sup>[7]&lt;/sup>. We also pre-processed the data to convert them into a format suitable for model input.&lt;/p>
+&lt;h2 id="2-problem-definition">2. Problem Definition&lt;/h2>
+&lt;p>In this cloud computing project, our main problem is to predict the level of air quality at that moment based on current weather information such as temperature, humidity, wind speed etc. The problem is essentially a classification problem where we output real-time feature data for each hour, and then our machine learning model makes a judgement based on the feature values to assign that moment to a specific category.&lt;/p>
+&lt;p>Since the characteristic values are generated in real-time and used for prediction, in order to solve the air quality classification and prediction, our model should have the characteristics of real-time, fast running, accurate results, high reliability, and high capacity for a large-scale operation, where the most serious difficulty is the running speed.&lt;/p>
+&lt;p>To sum up, the challanges we will face are:&lt;/p>
+&lt;ul>
+&lt;li>The data we use is the raw data without being processed. How should we do to make it suitable for our model?&lt;/li>
+&lt;li>Data is generated and stored in real time, how should we deal with the storage and processing of large amounts of data.&lt;/li>
+&lt;li>How can we improve the speed of training and prediction of models with time-sensitive results?&lt;/li>
+&lt;li>Models require high accuracy of results, how should we try to improve the accuracy of our models?&lt;/li>
+&lt;/ul>
+&lt;p>And we choose to use pyspark and HDFS to deal with these challenges.&lt;/p>
+&lt;h2 id="3-data">3. Data&lt;/h2>
+&lt;p>For this problem, we used two datasets: the hourly air quality data of Lanzhou, China, and the other is the hourly record of weather information of Lanzhou, China. These two datasets contain data from May 13, 2014, to April 18, 2020, which are 50043 hourly data records in total.&lt;/p>
+&lt;p>The hourly air quality data is obtained from the National Urban Air Quality Real-time Release Platform of China&amp;rsquo;s Environmental Monitoring Station, and the weather information came from Vitrul Crossing, a leading provider of weather data.&lt;/p>
+&lt;p>Air quality data set contains air quality data like AQI, pm2.5m pm10 and pm100 of each hour, and the weather data set contains weather information like the following :&lt;/p>
+&lt;ul>
+&lt;li>Temperature&lt;/li>
+&lt;li>Maximum Temperature&lt;/li>
+&lt;li>Minimum Temperature&lt;/li>
+&lt;li>Wind Chill&lt;/li>
+&lt;li>Snow&lt;/li>
+&lt;li>Snow Depth&lt;/li>
+&lt;li>Visibility&lt;/li>
+&lt;li>Heat Index&lt;/li>
+&lt;li>Precipitation&lt;/li>
+&lt;li>Wind Speed&lt;/li>
+&lt;li>Wind Direction&lt;/li>
+&lt;li>Wind Gust&lt;/li>
+&lt;li>Relative Humidity&lt;/li>
+&lt;li>Conditions&lt;/li>
+&lt;/ul>
+&lt;p>However, there is no class attribute in these 2 data set, and we apply the classification of AQI for this task and discrete the AQI data into 6 class&lt;sup>[8]&lt;/sup>:&lt;/p>
+&lt;ul>
+&lt;li>excellent: 0-50&lt;/li>
+&lt;li>good: 50-100&lt;/li>
+&lt;li>lightly polluted: 100-150&lt;/li>
+&lt;li>moderately polluted: 150-200&lt;/li>
+&lt;li>heavily polluted: 200-300&lt;/li>
+&lt;li>severely polluted: &amp;gt;300&lt;/li>
+&lt;/ul>
+&lt;h2 id="4-exploratory-data-analysis">4. Exploratory Data Analysis&lt;/h2>
+&lt;h3 id="41-import-related-packages">4.1 Import related packages&lt;/h3>
+&lt;pre>&lt;code class="language-Python">import pyspark
+from pyspark.sql import SparkSession
+from pyspark import SparkContext
+from pyspark.sql import SQLContext
+from pyspark.sql.functions import concat,lit
+from pyspark.sql.functions import isnull,isnan, when, count, col
+from pyspark.sql.functions import col, to_timestamp, date_format
+from pyspark.sql.functions import row_number, monotonically_increasing_id
+from pyspark.sql import Window
+from pyspark.sql import functions as f
+from pyspark.sql.types import *
+import pandas as pd
+import numpy as np
+import seaborn as sns
+import matplotlib.pyplot as plt
+spark = SparkSession.builder.getOrCreate()
+sns.set(style=&amp;quot;whitegrid&amp;quot;)
+&lt;/code>&lt;/pre>
+&lt;h3 id="42-air-quality-data-preprocess">4.2 Air Quality data preprocess&lt;/h3>
+&lt;h4 id="421-load-the-data">4.2.1 Load the data&lt;/h4>
+&lt;p>Because the hourly data is stored in csv file for each day, we need to read and combine all the data file under the dictionary.&lt;/p>
+&lt;pre>&lt;code class="language-Python">all_csv_path = 'hdfs://hadoop1:9000/user/hadoop/input/lanzhou/*.csv'
+df_pollution = spark.read.format('csv')\
+.option('header', 'true')\
+.option('inferSchema', 'true')\
+.load(all_csv_path)
+df_pollution.limit(10).show()
+&lt;/code>&lt;/pre>
+&lt;h4 id="422-format-conversion-of-time-and-removal-of-useless-columns">4.2.2 Format conversion of time and removal of useless columns&lt;/h4>
+&lt;p>The time information here are consisted by columns &amp;lsquo;date&amp;rsquo; and &amp;lsquo;hour&amp;rsquo; here , we need to covert it to the &amp;lsquo;yyyy/MM/dd HH:mm:ss&amp;rsquo; format for the following process. Also, we need to remove some useless columns in this task.&lt;/p>
+&lt;pre>&lt;code class="language-Python">df_pollution.dtypes
+&lt;/code>&lt;/pre>
+&lt;pre>&lt;code class="language-Python">df_pollution2 = df_pollution.withColumn(&amp;quot;Time&amp;quot;, concat(df_pollution['date'], lit(&amp;quot; &amp;quot;),df_pollution['hour'],lit(&amp;quot;:00:00&amp;quot;)))
+df_pollution2 = df_pollution2.drop('date')
+df_pollution2 = df_pollution2.drop('hour')
+df_pollution2 = df_pollution2.withColumnRenamed('Time','Hour')
+df_pollution2 = df_pollution2.withColumnRenamed('兰州','score')
+df_pollution2 = df_pollution2.select('score', 'Hour').where((df_pollution2.type == 'AQI'))
+df_pollution2.show()
+&lt;/code>&lt;/pre>
+&lt;h4 id="423-fill-missing-value">4.2.3 Fill missing value&lt;/h4>
+&lt;p>Because the data is collected and stored automaticly in each hour, there will be some missing value for some reasons. To make the data suitable to feed the model, we have to fill the missing value. In this task, we use the mean value to fill the missing value.&lt;/p>
+&lt;pre>&lt;code class="language-Python">df_pollution2.select([count(when(isnull(c), c)).alias(c) for c in df_pollution2.columns]).show()
+mean = int(float((df_pollution2.describe().collect()[1][1])))
+df_pollution2 = df_pollution2.na.fill({&amp;quot;score&amp;quot;:mean})
+df_pollution2.select([count(when(isnull(c), c)).alias(c) for c in df_pollution2.columns]).show()
+&lt;/code>&lt;/pre>
+&lt;h4 id="424-convert-hour-column-to-timestamp-type">4.2.4 Convert &amp;lsquo;Hour&amp;rsquo; column to timestamp type&lt;/h4>
+&lt;p>For the following combination, we need to convert the &amp;lsquo;Hour&amp;rsquo; column to timestamp since it is much easier to combine 2 dataframe on same timestemp, rather than string.&lt;/p>
+&lt;pre>&lt;code class="language-Python">spark.sql(&amp;quot;set spark.sql.legacy.timeParserPolicy=LEGACY&amp;quot;)
+df_pollution3 = df_pollution2.withColumn(&amp;quot;Hour&amp;quot;, to_timestamp(col(&amp;quot;Hour&amp;quot;),&amp;quot;yyyyMMdd HH:mm:ss&amp;quot;).alias(&amp;quot;Hour1&amp;quot;))
+df_pollution3.dtypes
+&lt;/code>&lt;/pre>
+&lt;h3 id="43-weather-data-process">4.3 Weather data process&lt;/h3>
+&lt;h4 id="431-load-the-data">4.3.1 Load the data&lt;/h4>
+&lt;pre>&lt;code class="language-Python">df_weather = spark.read.format('csv')\
+.option('header', 'true')\
+.option('inferSchema', 'true')\
+.load('hdfs://hadoop1:9000/user/hadoop/input/weather_data.csv')
+&lt;/code>&lt;/pre>
+&lt;h4 id="432-fill-missing-value">4.3.2 Fill missing value&lt;/h4>
+&lt;pre>&lt;code class="language-Python">df_weather1 = df_weather.na.fill(value=0)
+df_weather1 = df_weather1.na.fill({&amp;quot;Snow&amp;quot;:0,&amp;quot;Conditions&amp;quot;:0})
+&lt;/code>&lt;/pre>
+&lt;h4 id="433-remove-useless-columns">4.3.3 Remove useless columns&lt;/h4>
+&lt;pre>&lt;code class="language-Python">df_weather1 = df_weather1.drop('Name','Maximum Temperature','Minimum Temperature')
+&lt;/code>&lt;/pre>
+&lt;h4 id="434-convert-date-time-column-to-timestemp">4.3.4 Convert &amp;lsquo;Date time&amp;rsquo; column to timestemp&lt;/h4>
+&lt;pre>&lt;code class="language-Python">spark.sql(&amp;quot;set spark.sql.legacy.timeParserPolicy=LEGACY&amp;quot;)
+df_weather2 = df_weather1.withColumn(&amp;quot;Hour&amp;quot;, to_timestamp(col(&amp;quot;Date time&amp;quot;),&amp;quot;MM/dd/yyyy HH:mm:ss&amp;quot;).alias(&amp;quot;Hour&amp;quot;))
+df_weather2 = df_weather2.drop(&amp;quot;Date time&amp;quot;)
+&lt;/code>&lt;/pre>
+&lt;h3 id="44-combine-2-data-sets">4.4 Combine 2 data sets&lt;/h3>
+&lt;pre>&lt;code class="language-Python">df_final = df_weather2.join(df_pollution3,on=[&amp;quot;Hour&amp;quot;])
+df_final.write.format(&amp;quot;csv&amp;quot;).option('header','true').save(&amp;quot;./weather_aqi&amp;quot;)
+spark.stop()
+&lt;/code>&lt;/pre>
+&lt;h3 id="45-data-discretization">4.5 Data Discretization&lt;/h3>
+&lt;p>Firstly, the target weather_aqi.csv needs to be read into the pyspark environment using the SparkContext function and the SQLContext function. In order to index the rows more conveniently, we need to create the index in the dataframe, so the monotonically_increasing_id function should be used to obtain the ordered index.&lt;/p>
+&lt;p>The next step is to utilize the discretization of continuous attributes. Since our project focuses on the classification task using the random forest model, discretization ensures that the task is about classification instead of regression. The fillArray function contains the rule of discretizing the score column. We divide all the continuous value of AQI into six levels, with each level has a different bounded value.&lt;/p>
+&lt;p>The udf() function creates a function in a Python syntax and wraps it with PySpark SQL udf()&lt;sup>[9]&lt;/sup>. Therefore, we can use the custom function on the dataframe or the column of dataframe.&lt;/p>
+&lt;p>The withColumn() is a transformation function of DataFrame, which is used to change the value, convert the datatype of an existing column, or create a new column. The initial column score is transformed with the custom function fillArray, and then the withColumn() function creates a new column named df_dis in the dataframe.&lt;/p>
+&lt;h3 id="46-visualization">4.6 Visualization&lt;/h3>
+&lt;h4 id="461-transfering-the-data-to-pandas-dataframe">4.6.1 Transfering the data to pandas dataframe&lt;/h4>
+&lt;p>To make visualization look better, we decide to use pandas dataframe to store data instead of pyspark dataframe.&lt;/p>
+&lt;pre>&lt;code class="language-Python">df = df_dis.toPandas()
+&lt;/code>&lt;/pre>
+&lt;h4 id="462-draw-the-bar-chart-of-classes">4.6.2 Draw the bar chart of classes&lt;/h4>
+&lt;pre>&lt;code class="language-Python">fig = plt.figure(figsize=(18,12))
+ax = fig.add_subplot(1, 1, 1, frameon=True)
+sns.countplot(data=df,x='AQI_dis')
+ax.set_xticklabels(['excellent', 'good','lightly polluted', 'moderately polluted', 'heavily polluted', 'severely polluted'])
+fig.show()
+&lt;/code>&lt;/pre>
+&lt;p>
+&lt;figure >
+&lt;div class="d-flex justify-content-center">
+&lt;div class="w-100" >&lt;img alt="bar chart of classes" srcset="
+/oldversion/post/the-research-of-muti-feature-classification-of-lanzhou-air-quality-based-on-random-forest-model-on-pyspark-environment/graph1_huf612dc8b6b04226442d0b2507cf5fae2_14677_da20d6c434b7e059e6576022ed17e199.webp 400w,
+/oldversion/post/the-research-of-muti-feature-classification-of-lanzhou-air-quality-based-on-random-forest-model-on-pyspark-environment/graph1_huf612dc8b6b04226442d0b2507cf5fae2_14677_e15019dac9d04e783677dce9071a577a.webp 760w,
+/oldversion/post/the-research-of-muti-feature-classification-of-lanzhou-air-quality-based-on-random-forest-model-on-pyspark-environment/graph1_huf612dc8b6b04226442d0b2507cf5fae2_14677_1200x1200_fit_q75_h2_lanczos_3.webp 1200w"
+src="https://haoranzhao.com/oldversion/post/the-research-of-muti-feature-classification-of-lanzhou-air-quality-based-on-random-forest-model-on-pyspark-environment/graph1_huf612dc8b6b04226442d0b2507cf5fae2_14677_da20d6c434b7e059e6576022ed17e199.webp"
+width="760"
+height="495"
+loading="lazy" data-zoomable />&lt;/div>
+&lt;/div>&lt;/figure>
+&lt;/p>
+&lt;p>To make the classification process more simple, we use 6 different integers to represent 6 different classes of air quality levels.&lt;/p>
+&lt;p>From this chart, we can find that in the most time, the air quality is good, and only a few hours that Lanzhou had a serious air pollution.&lt;/p>
+&lt;h4 id="463-draw-the-distributions-of-features">4.6.3 Draw the distributions of features&lt;/h4>
+&lt;pre>&lt;code class="language-Python">fig = plt.figure(figsize=(24,12))
+gs = fig.add_gridspec(3,4)
+gs.update(wspace=0.5, hspace=0.5)
+ax0 = fig.add_subplot(gs[0,0])
+ax1 = fig.add_subplot(gs[0,1])
+ax2 = fig.add_subplot(gs[0,2])
+ax3 = fig.add_subplot(gs[0,3])
+ax4 = fig.add_subplot(gs[1,0])
+ax5 = fig.add_subplot(gs[1,1])
+ax6 = fig.add_subplot(gs[1,2])
+ax7 = fig.add_subplot(gs[1,3])
+ax8 = fig.add_subplot(gs[2,0])
+ax9 = fig.add_subplot(gs[2,1])
+ax10 = fig.add_subplot(gs[2,2])
+ax11 = fig.add_subplot(gs[2,3])
+ax0.set_xticklabels([])
+ax0.set_yticklabels([])
+ax0.grid(False)
+ax0.text(0.5,0.5,
+'The kernel density\nestimation plots',
+horizontalalignment='center',
+verticalalignment='center',
+fontsize=24, fontweight='bold',
+fontfamily='serif',
+color=&amp;quot;#000000&amp;quot;)
+ax0.spines[&amp;quot;bottom&amp;quot;].set_visible(False)
+ax0.spines[&amp;quot;left&amp;quot;].set_visible(False)
+ax0.spines[&amp;quot;top&amp;quot;].set_visible(False)
+ax0.spines[&amp;quot;right&amp;quot;].set_visible(False)
+ax0.tick_params(left=False, bottom=False)
+ax1.grid(color='#000000', linestyle=':', axis='y', zorder=0, dashes=(1,5))
+sns.kdeplot(ax=ax1, data=df, x='Wind Chill',hue=&amp;quot;AQI_dis&amp;quot;, fill=True, alpha=.5, linewidth=0)
+ax2.grid(color='#000000', linestyle=':', axis='y', zorder=0, dashes=(1,5))
+sns.kdeplot(ax=ax2, data=df, x='Heat Index',hue=&amp;quot;AQI_dis&amp;quot;, fill=True, alpha=.5, linewidth=0)
+ax3.grid(color='#000000', linestyle=':', axis='y', zorder=0, dashes=(1,5))
+sns.kdeplot(ax=ax3, data=df, x='Precipitation',hue=&amp;quot;AQI_dis&amp;quot;, fill=True, alpha=.5, linewidth=0)
+ax4.grid(color='#000000', linestyle=':', axis='y', zorder=0, dashes=(1,5))
+sns.kdeplot(ax=ax4, data=df, x='Snow Depth',hue=&amp;quot;AQI_dis&amp;quot;, fill=True, alpha=.5, linewidth=0)
+ax5.grid(color='#000000', linestyle=':', axis='y', zorder=0, dashes=(1,5))
+sns.kdeplot(ax=ax5, data=df, x='Wind Speed',hue=&amp;quot;AQI_dis&amp;quot;, fill=True, alpha=.5, linewidth=0)
+ax6.grid(color='#000000', linestyle=':', axis='y', zorder=0, dashes=(1,5))
+sns.kdeplot(ax=ax6, data=df, x='Wind Direction',hue=&amp;quot;AQI_dis&amp;quot;, fill=True, alpha=.5, linewidth=0)
+ax7.grid(color='#000000', linestyle=':', axis='y', zorder=0, dashes=(1,5))
+sns.kdeplot(ax=ax7, data=df, x='Wind Gust',hue=&amp;quot;AQI_dis&amp;quot;, fill=True, alpha=.5, linewidth=0)
+ax8.grid(color='#000000', linestyle=':', axis='y', zorder=0, dashes=(1,5))
+sns.kdeplot(ax=ax8, data=df, x='Visibility',hue=&amp;quot;AQI_dis&amp;quot;, fill=True, alpha=.5, linewidth=0)
+ax9.grid(color='#000000', linestyle=':', axis='y', zorder=0, dashes=(1,5))
+sns.kdeplot(ax=ax9, data=df, x='Cloud Cover',hue=&amp;quot;AQI_dis&amp;quot;, fill=True, alpha=.5, linewidth=0)
+ax10.grid(color='#000000', linestyle=':', axis='y', zorder=0, dashes=(1,5))
+sns.kdeplot(ax=ax10, data=df, x='Relative Humidity',hue=&amp;quot;AQI_dis&amp;quot;, fill=True, alpha=.5, linewidth=0)
+ax11.grid(color='#000000', linestyle=':', axis='y', zorder=0, dashes=(1,5))
+sns.kdeplot(ax=ax11, data=df, x='Temperature',hue=&amp;quot;AQI_dis&amp;quot;, fill=True, alpha=.5, linewidth=0)
+plt.show()
+&lt;/code>&lt;/pre>
+&lt;p>
+&lt;figure >
+&lt;div class="d-flex justify-content-center">
+&lt;div class="w-100" >&lt;img alt="Distribution" srcset="
+/oldversion/post/the-research-of-muti-feature-classification-of-lanzhou-air-quality-based-on-random-forest-model-on-pyspark-environment/graph2_hua02ba97af5f7a34dfddb0b73be5defc2_111672_09a1a6a335efcbd7b2cba22b78a8feaf.webp 400w,
+/oldversion/post/the-research-of-muti-feature-classification-of-lanzhou-air-quality-based-on-random-forest-model-on-pyspark-environment/graph2_hua02ba97af5f7a34dfddb0b73be5defc2_111672_a46a1e4dc1e5ec7e09c81e9d784e66e9.webp 760w,
+/oldversion/post/the-research-of-muti-feature-classification-of-lanzhou-air-quality-based-on-random-forest-model-on-pyspark-environment/graph2_hua02ba97af5f7a34dfddb0b73be5defc2_111672_1200x1200_fit_q75_h2_lanczos_3.webp 1200w"
+src="https://haoranzhao.com/oldversion/post/the-research-of-muti-feature-classification-of-lanzhou-air-quality-based-on-random-forest-model-on-pyspark-environment/graph2_hua02ba97af5f7a34dfddb0b73be5defc2_111672_09a1a6a335efcbd7b2cba22b78a8feaf.webp"
+width="760"
+height="381"
+loading="lazy" data-zoomable />&lt;/div>
+&lt;/div>&lt;/figure>
+&lt;/p>
+&lt;p>The analysis of the kernel density estimation plots reveals the distribution of the different feature data between the different categories, reflecting how much the features contribute to the classification&lt;sup>[10]&lt;/sup>. This dataset shows that the data distribution of Heat index, Precipitation, Wind Gust, and Snow Depth is concentrated around 0 in all six categories, with low differentiation. Direction has the highest variability in their distributions, so we infer that they contribute more to the classification.&lt;/p>
+&lt;h4 id="464-draw-box-plots">4.6.4 Draw box plots&lt;/h4>
+&lt;p>Since we find some difference between classes, we will use box plots to help us find more insights from data.&lt;/p>
+&lt;pre>&lt;code class="language-Python">fig = plt.figure(figsize=(24,12))
+gs = fig.add_gridspec(3,4)
+gs.update(wspace=0.5, hspace=0.5)
+ax0 = fig.add_subplot(gs[0,0])
+ax1 = fig.add_subplot(gs[0,1])
+ax2 = fig.add_subplot(gs[0,2])
+ax3 = fig.add_subplot(gs[0,3])
+ax4 = fig.add_subplot(gs[1,0])
+ax5 = fig.add_subplot(gs[1,1])
+ax6 = fig.add_subplot(gs[1,2])
+ax7 = fig.add_subplot(gs[1,3])
+ax8 = fig.add_subplot(gs[2,0])
+ax9 = fig.add_subplot(gs[2,1])
+ax10 = fig.add_subplot(gs[2,2])
+ax11 = fig.add_subplot(gs[2,3])
+ax0.set_xticklabels([])
+ax0.set_yticklabels([])
+ax0.grid(False)
+ax0.text(0.5,0.5,
+'The Boxen plots',
+horizontalalignment='center',
+verticalalignment='center',
+fontsize=24, fontweight='bold',
+fontfamily='serif',
+color=&amp;quot;#000000&amp;quot;)
+ax0.spines[&amp;quot;bottom&amp;quot;].set_visible(False)
+ax0.spines[&amp;quot;left&amp;quot;].set_visible(False)
+ax0.spines[&amp;quot;top&amp;quot;].set_visible(False)
+ax0.spines[&amp;quot;right&amp;quot;].set_visible(False)
+ax0.tick_params(left=False, bottom=False)
+ax1.grid(color='#000000', linestyle=':', axis='y', zorder=0, dashes=(1,5))
+sns.boxenplot(ax=ax1, data=df, y='Wind Chill',x=&amp;quot;AQI_dis&amp;quot;)
+ax2.grid(color='#000000', linestyle=':', axis='y', zorder=0, dashes=(1,5))
+sns.boxenplot(ax=ax2, data=df, y='Heat Index',x=&amp;quot;AQI_dis&amp;quot;)
+ax3.grid(color='#000000', linestyle=':', axis='y', zorder=0, dashes=(1,5))
+sns.boxenplot(ax=ax3, data=df, y='Precipitation',x=&amp;quot;AQI_dis&amp;quot;)
+ax4.grid(color='#000000', linestyle=':', axis='y', zorder=0, dashes=(1,5))
+sns.boxenplot(ax=ax4, data=df, y='Snow Depth',x=&amp;quot;AQI_dis&amp;quot;)
+ax5.grid(color='#000000', linestyle=':', axis='y', zorder=0, dashes=(1,5))
+sns.boxenplot(ax=ax5, data=df, y='Wind Speed',x=&amp;quot;AQI_dis&amp;quot;)
+ax6.grid(color='#000000', linestyle=':', axis='y', zorder=0, dashes=(1,5))
+sns.boxenplot(ax=ax6, data=df, y='Wind Direction',x=&amp;quot;AQI_dis&amp;quot;)
+ax7.grid(color='#000000', linestyle=':', axis='y', zorder=0, dashes=(1,5))
+sns.boxenplot(ax=ax7, data=df, y='Wind Gust',x=&amp;quot;AQI_dis&amp;quot;)
+ax8.grid(color='#000000', linestyle=':', axis='y', zorder=0, dashes=(1,5))
+sns.boxenplot(ax=ax8, data=df, y='Visibility',x=&amp;quot;AQI_dis&amp;quot;)
+ax9.grid(color='#000000', linestyle=':', axis='y', zorder=0, dashes=(1,5))
+sns.boxenplot(ax=ax9, data=df, y='Cloud Cover',x=&amp;quot;AQI_dis&amp;quot;)
+ax10.grid(color='#000000', linestyle=':', axis='y', zorder=0, dashes=(1,5))
+sns.boxenplot(ax=ax10, data=df, y='Relative Humidity',x=&amp;quot;AQI_dis&amp;quot;)
+ax11.grid(color='#000000', linestyle=':', axis='y', zorder=0, dashes=(1,5))
+sns.boxenplot(ax=ax11, data=df, y='Temperature',x=&amp;quot;AQI_dis&amp;quot;)
+plt.show()```
+&lt;/code>&lt;/pre>
+&lt;p>
+&lt;figure >
+&lt;div class="d-flex justify-content-center">
+&lt;div class="w-100" >&lt;img alt="Boxplot" srcset="
+/oldversion/post/the-research-of-muti-feature-classification-of-lanzhou-air-quality-based-on-random-forest-model-on-pyspark-environment/graph3_hu6d3f64b1fc12b3a9ca8ff6fe4ddc99f9_94092_920a1f87761c28ca58a63291928b775a.webp 400w,
+/oldversion/post/the-research-of-muti-feature-classification-of-lanzhou-air-quality-based-on-random-forest-model-on-pyspark-environment/graph3_hu6d3f64b1fc12b3a9ca8ff6fe4ddc99f9_94092_42fd88815ef3c42e52267f535ed9b516.webp 760w,
+/oldversion/post/the-research-of-muti-feature-classification-of-lanzhou-air-quality-based-on-random-forest-model-on-pyspark-environment/graph3_hu6d3f64b1fc12b3a9ca8ff6fe4ddc99f9_94092_1200x1200_fit_q75_h2_lanczos_3.webp 1200w"
+src="https://haoranzhao.com/oldversion/post/the-research-of-muti-feature-classification-of-lanzhou-air-quality-based-on-random-forest-model-on-pyspark-environment/graph3_hu6d3f64b1fc12b3a9ca8ff6fe4ddc99f9_94092_920a1f87761c28ca58a63291928b775a.webp"
+width="760"
+height="383"
+loading="lazy" data-zoomable />&lt;/div>
+&lt;/div>&lt;/figure>
+&lt;/p>
+&lt;p>From the distribution of data in 6 different classes, we can conclude the following insights:&lt;/p>
+&lt;ul>
+&lt;li>The Wind Chill have a similar distribution among different classes.&lt;/li>
+&lt;li>The distribution of the Heat index is very similar in classes 0, 1 and 2, and very similar in 3, 4 and 5, but there is a large difference between the two groups.&lt;/li>
+&lt;li>The distribution of precipitation gradually converges with decreasing air quality.&lt;/li>
+&lt;li>The non-zero values for Snow Depth are predominantly in the better air moments.&lt;/li>
+&lt;li>The distribution of Wind Speed varies very little between categories&lt;/li>
+&lt;li>The distribution of Wind Direction is relatively even, with only some differences in the central values and quartiles&lt;/li>
+&lt;li>Wind Gust is relatively evenly distributed, with only some differences in outliers and quartiles&lt;/li>
+&lt;li>Visibility distribution converges and decreases with decreasing air quality&lt;/li>
+&lt;li>Cloud Cover has a larger overall distribution for class 0, similar distribution for class 1 and class 5, similar distribution for class 3 and class 4, and smaller overall values for class 2.&lt;/li>
+&lt;li>Relative humidity gradually converges and decreases with decreasing air quality except for class 5, but becomes greater at class 5&lt;/li>
+&lt;li>The median temperature gradually approaches 0 degrees Celsius as the air quality decreases, and the overall temperature distribution gradually converges as the&lt;/li>
+&lt;/ul>
+&lt;p>Therefore, we can see that in this dataset, wind speed, wind direction, and wind gust have a small degree of differentiation across air quality, and therefore we believe that the contribution of these data to the classification results will be small.&lt;/p>
+&lt;h4 id="464-draw-correlation-matrix">4.6.4 Draw correlation matrix&lt;/h4>
+&lt;pre>&lt;code class="language-Python">features = ['Temperature', 'Wind Chill', 'Heat Index', 'Precipitation',
+'Snow Depth', 'Wind Speed', 'Wind Direction', 'Wind Gust',
+'Visibility', 'Cloud Cover', 'Relative Humidity']
+fig = plt.figure(figsize=(10,10))
+gs = fig.add_gridspec(1,1)
+gs.update(wspace=0.3, hspace=0.15)
+ax0 = fig.add_subplot(gs[0,0])
+color_palette = [&amp;quot;#5833ff&amp;quot;,&amp;quot;#da8829&amp;quot;]
+ax0.text(2.5,-0.5,&amp;quot;Correlation Matrix&amp;quot;,fontsize=22, fontweight='bold', fontfamily='serif', color=&amp;quot;#000000&amp;quot;)
+df_corr = df[features].corr().transpose()
+sns.heatmap(df_corr,mask=None,fmt=&amp;quot;.1f&amp;quot;,annot=True,cmap='YlGnBu')
+plt.show()
+&lt;/code>&lt;/pre>
+&lt;p>
+&lt;figure >
+&lt;div class="d-flex justify-content-center">
+&lt;div class="w-100" >&lt;img alt="Correlation Matrix" srcset="
+/oldversion/post/the-research-of-muti-feature-classification-of-lanzhou-air-quality-based-on-random-forest-model-on-pyspark-environment/graph4_hua3838ee13edb1af1c057392c6d87ff99_76228_3fe17305a88950b0e81eb032bb2ddce2.webp 400w,
+/oldversion/post/the-research-of-muti-feature-classification-of-lanzhou-air-quality-based-on-random-forest-model-on-pyspark-environment/graph4_hua3838ee13edb1af1c057392c6d87ff99_76228_eeb52f9676ea12194a9d227328ec83e8.webp 760w,
+/oldversion/post/the-research-of-muti-feature-classification-of-lanzhou-air-quality-based-on-random-forest-model-on-pyspark-environment/graph4_hua3838ee13edb1af1c057392c6d87ff99_76228_1200x1200_fit_q75_h2_lanczos_3.webp 1200w"
+src="https://haoranzhao.com/oldversion/post/the-research-of-muti-feature-classification-of-lanzhou-air-quality-based-on-random-forest-model-on-pyspark-environment/graph4_hua3838ee13edb1af1c057392c6d87ff99_76228_3fe17305a88950b0e81eb032bb2ddce2.webp"
+width="659"
+height="707"
+loading="lazy" data-zoomable />&lt;/div>
+&lt;/div>&lt;/figure>
+&lt;/p>
+&lt;p>By drawing the correlation matrix, we can initially determine whether there is multicollinearity between the characteristic variables, i.e. where the model estimates are distorted or difficult to estimate accurately due to the presence of exact correlations or high correlations between the explanatory variables&lt;sup>[11]&lt;/sup>. Multicollinearity can also arise from the repetition of the same kinds of variables or the inclusion of a variable which is computed from other variables in the data set&lt;sup>[12]&lt;/sup>.&lt;/p>
+&lt;p>The correlation matrix shows that the correlation between Wind Chill and Temperature is relatively low, except for the correlation between Wind Chill and Temperature which is as high as 0.6. The correlation between Wind Chill and Temperature is due to the fact that the formula for Wind Chill is $
+H=(12.12+11.6 \sqrt{v}-1.16 v)\left(T-t_{\alpha}\right)
+$ and $t_{\alpha}$ is the Temperature. Therefore, we can assume that there is multicollinearity between Wind Chill and Temperature, while there is no multicollinearity between the other explanatory variables.&lt;/p>
+&lt;p>Here, our multicollinearity exists only between the two variables and the correlation is low enough not to have a significant impact on the results&lt;sup>[13]&lt;/sup>. We therefore decided to retain the two explanatory variables Wind Chill and Temperature as features to train our classifier.&lt;/p>
+&lt;h2 id="5-modeling-and-evaluation">5. Modeling and Evaluation&lt;/h2>
+&lt;h3 id="51-import-related-packages">5.1 Import related packages&lt;/h3>
+&lt;pre>&lt;code class="language-Python"># Feature Selection
+from pyspark.ml.feature import StandardScaler
+from pyspark.ml.feature import VectorAssembler
+# build three models
+from pyspark.ml.classification import RandomForestClassifier
+from pyspark.ml.classification import DecisionTreeClassifier
+from pyspark.ml.classification import LogisticRegression
+from pyspark.ml.evaluation import MulticlassClassificationEvaluator
+from pyspark.mllib.evaluation import MulticlassMetrics
+import pyspark.ml.classification as cl
+import pyspark.ml.evaluation as ev
+import pyspark.ml.tuning as tune
+&lt;/code>&lt;/pre>
+&lt;h3 id="52-feature-selection">5.2 Feature Selection&lt;/h3>
+&lt;p>In the feature selection process, 10 attributes are selected as features, they are &amp;lsquo;Temperature&amp;rsquo;, &amp;lsquo;Wind Chill&amp;rsquo;, &amp;lsquo;Heat Index&amp;rsquo;, &amp;lsquo;Precipitation&amp;rsquo;, &amp;lsquo;Snow Depth&amp;rsquo;, &amp;lsquo;Wind Speed&amp;rsquo;, &amp;lsquo;Wind Gust&amp;rsquo;, &amp;lsquo;Wind Direction&amp;rsquo;, &amp;lsquo;Visibility&amp;rsquo;, &amp;lsquo;Relative Humidity&amp;rsquo;. The attribute &amp;lsquo;Snow&amp;rsquo; does not be chosen as feature, since the &amp;lsquo;Snow&amp;rsquo; has nearly the same meaning of the &amp;lsquo;Snow Depth&amp;rsquo;. The attribute &amp;lsquo;Snow&amp;rsquo; means that if this city has the snowy day or not in a particular time, and the &amp;lsquo;Snow Depth&amp;rsquo; means that the extent of snowy day in a particular time, therefore, the &amp;lsquo;Snow Depth&amp;rsquo; not only contains the &amp;lsquo;Snow&amp;rsquo;, but also is more meaningful and useful than the &amp;lsquo;Snow&amp;rsquo;. Based on these analyses, we decided to choose &amp;lsquo;Snow Depth&amp;rsquo; as one of the features instead of using &amp;lsquo;Snow&amp;rsquo;&lt;/p>
+&lt;h4 id="521-vectorassembler">5.2.1 VectorAssembler&lt;/h4>
+&lt;p>The VectorAssembler function are used to merge multiple feature columns as one vector column. This new generated vector will be added into the dataframe as a new column ”features”.Then, the transform method in the VectorAssembler is to transform the dataframe into a dense vector, which can be fitted into the building stage of feature importance.&lt;/p>
+&lt;pre>&lt;code class="language-Python">features = ['Temperature','Wind Chill','Heat Index','Precipitation','Snow Depth','Wind Speed','Wind Gust','Wind Direction','Visibility','Relative Humidity']
+assembler = VectorAssembler(inputCols=features,outputCol=&amp;quot;features&amp;quot;)
+raw_data=assembler.transform(df_dis)
+raw_data.select(&amp;quot;features&amp;quot;).show(truncate=False)
+&lt;/code>&lt;/pre>
+&lt;h4 id="522-standardscaler">5.2.2 StandardScaler&lt;/h4>
+&lt;p>The StandardScaler function is to normalize the dense vector from the result of VectorAssembler function, transforming the dense vector into a more reasonable and meaningful value. The result of StandardScaler will be a new column named &amp;ldquo;Scaled_features&amp;rdquo; in the dataframe, and this column will be used in the analysis of feature importance.&lt;/p>
+&lt;pre>&lt;code class="language-Python">standardscaler=StandardScaler().setInputCol(&amp;quot;features&amp;quot;).setOutputCol(&amp;quot;Scaled_features&amp;quot;)
+raw_data=standardscaler.fit(raw_data).transform(raw_data)
+raw_data.select(&amp;quot;features&amp;quot;,&amp;quot;Scaled_features&amp;quot;).show(5)
+raw_data.show()
+&lt;/code>&lt;/pre>
+&lt;h3 id="53-split-the-data">5.3 Split the data&lt;/h3>
+&lt;p>We use the filter function to split the train set and test set manually, and then store the train and test set into the csv file. Thus, these files can be read directly as the pandas dataframe by using the read_csv function in pandas, which makes preparation for comparing the models’ performance on the pandas utilization and the pyspark utilization. Through the train.count() and test. count () function, we can get the size of training dataset and testing dataset.&lt;/p>
+&lt;pre>&lt;code class="language-Python">train = raw_data.filter(&amp;quot;index &amp;lt; 35000&amp;quot;)
+test = raw_data.filter(&amp;quot;index &amp;gt;= 35000&amp;quot;)
+&lt;/code>&lt;/pre>
+&lt;h3 id="54-modeling">5.4 Modeling&lt;/h3>
+&lt;h4 id="541-random-forest">5.4.1 Random Forest&lt;/h4>
+&lt;p>The random forest model is built by calling the RandomForestClassifier through clarify featuresCol as “Scaled_features” and labelCol as “AQI_dis”, and also define some hyper-parameters. Then, the transform function will be applied on the test dataset to obtain a new dataframe with prediction and prediction_probability, which the prediction column shows the predicted type of AQI and the prediction_probability column shows the probability of predicted type.&lt;/p>
+&lt;pre>&lt;code class="language-Python">rfModel = RandomForestClassifier(featuresCol='Scaled_features',labelCol='AQI_dis',maxDepth=10,numTrees=30).fit(train)
+# make the prediction
+testRslt = rfModel.transform(test)
+testRslt.limit(10).show()
+&lt;/code>&lt;/pre>
+&lt;p>The MulticlassClassificationEvaluator function from the pyspark.ml.evaluation package will be used for obtaining the evaluation results of the model. By changing the value of hyper-parameter “metricName, different metrics will be used in evaluating the model performance, such as f1, accuracy, precision and recall.&lt;/p>
+&lt;pre>&lt;code class="language-Python">evaluator = MulticlassClassificationEvaluator(labelCol='AQI_dis',predictionCol=&amp;quot;prediction&amp;quot;, metricName=&amp;quot;accuracy&amp;quot;)
+accuracy_rf = evaluator.evaluate(testRslt)
+print(accuracy_rf)
+&lt;/code>&lt;/pre>
+&lt;pre>&lt;code class="language-Python">evaluator = MulticlassClassificationEvaluator(labelCol='AQI_dis',predictionCol=&amp;quot;prediction&amp;quot;, metricName=&amp;quot;f1&amp;quot;)
+f1_rf = evaluator.evaluate(testRslt)
+print(f1_rf)
+&lt;/code>&lt;/pre>
+&lt;pre>&lt;code class="language-Python">evaluator = MulticlassClassificationEvaluator(labelCol='AQI_dis',predictionCol=&amp;quot;prediction&amp;quot;, metricName=&amp;quot;weightedPrecision&amp;quot;)
+Precision_rf = evaluator.evaluate(testRslt)
+print(Precision_rf)
+&lt;/code>&lt;/pre>
+&lt;pre>&lt;code class="language-Python">evaluator = MulticlassClassificationEvaluator(labelCol='AQI_dis',predictionCol=&amp;quot;prediction&amp;quot;, metricName=&amp;quot;weightedRecall&amp;quot;)
+Recall_rf = evaluator.evaluate(testRslt)
+print(Recall_rf)
+testRslt.select(['prediction', 'AQI_dis']).show(10)
+&lt;/code>&lt;/pre>
+&lt;h4 id="542-decision-tree">5.4.2 Decision tree&lt;/h4>
+&lt;p>The Decision tree model is built by calling the RandomForestClassifier through clarify featuresCol as “Scaled_features” and labelCol as “AQI_dis”, and also define some hyper-parameters. Then, the transform function will be applied on the test dataset to obtain a new dataframe with prediction and prediction_probability, which the prediction column shows the predicted type of AQI and the prediction_probability column shows the probability of predicted type.&lt;/p>
+&lt;pre>&lt;code class="language-Python">decisiontree = DecisionTreeClassifier(labelCol=&amp;quot;AQI_dis&amp;quot;, featuresCol=&amp;quot;Scaled_features&amp;quot;,
+impurity='gini', maxDepth=10, minInstancesPerNode = 200)
+model = decisiontree.fit(train)
+predictions_dt = model.transform(test)
+predictions_dt.select(['prediction', 'AQI_dis']).show(10)
+&lt;/code>&lt;/pre>
+&lt;p>Different metrics(f1, accuracy, precision and recall) will also be used in evaluating the performance of the decision tree model.&lt;/p>
+&lt;pre>&lt;code class="language-Python">evaluator = MulticlassClassificationEvaluator(labelCol='AQI_dis',predictionCol=&amp;quot;prediction&amp;quot;, metricName=&amp;quot;accuracy&amp;quot;)
+accuracy_dt = evaluator.evaluate(predictions_dt)
+print(accuracy_dt)
+&lt;/code>&lt;/pre>
+&lt;pre>&lt;code class="language-Python">evaluator = MulticlassClassificationEvaluator(labelCol='AQI_dis',predictionCol=&amp;quot;prediction&amp;quot;, metricName=&amp;quot;f1&amp;quot;)
+f1_dt = evaluator.evaluate(predictions_dt)
+print(f1_dt)
+&lt;/code>&lt;/pre>
+&lt;pre>&lt;code class="language-Python">evaluator = MulticlassClassificationEvaluator(labelCol='AQI_dis',predictionCol=&amp;quot;prediction&amp;quot;, metricName=&amp;quot;weightedPrecision&amp;quot;)
+Precision_dt = evaluator.evaluate(predictions_dt)
+print(Precision_dt)
+&lt;/code>&lt;/pre>
+&lt;pre>&lt;code class="language-Python">evaluator = MulticlassClassificationEvaluator(labelCol='AQI_dis',predictionCol=&amp;quot;prediction&amp;quot;, metricName=&amp;quot;weightedRecall&amp;quot;)
+Recall_dt = evaluator.evaluate(predictions_dt)
+print(Recall_dt)
+&lt;/code>&lt;/pre>
+&lt;h4 id="543-logistic-regression">5.4.3 Logistic Regression&lt;/h4>
+&lt;p>The Logistic Regression model is built by calling the RandomForestClassifier through clarify featuresCol as “Scaled_features” and labelCol as “AQI_dis”, and also define some hyper-parameters. Then, the transform function will be applied on the test dataset to obtain a new dataframe with prediction and prediction_probability, which the prediction column shows the predicted type of AQI and the prediction_probability column shows the probability of predicted type.&lt;/p>
+&lt;pre>&lt;code class="language-Python">LR=LogisticRegression(featuresCol='Scaled_features',labelCol='AQI_dis')
+LRmodel=LR.fit(train)
+resultLR=LRmodel.transform(test)
+&lt;/code>&lt;/pre>
+&lt;p>Different metrics(f1, accuracy, precision and recall) will also be used in evaluating the performance of the logistic regression model.&lt;/p>
+&lt;pre>&lt;code class="language-Python">evaluator = MulticlassClassificationEvaluator(labelCol='AQI_dis',predictionCol=&amp;quot;prediction&amp;quot;, metricName=&amp;quot;accuracy&amp;quot;)
+accuracy_dt = evaluator.evaluate(predictions_dt)
+print(accuracy_dt)
+&lt;/code>&lt;/pre>
+&lt;pre>&lt;code class="language-Python">evaluator = MulticlassClassificationEvaluator(labelCol='AQI_dis',predictionCol=&amp;quot;prediction&amp;quot;, metricName=&amp;quot;f1&amp;quot;)
+f1_dt = evaluator.evaluate(predictions_dt)
+print(f1_dt)
+&lt;/code>&lt;/pre>
+&lt;pre>&lt;code class="language-Python">evaluator = MulticlassClassificationEvaluator(labelCol='AQI_dis',predictionCol=&amp;quot;prediction&amp;quot;, metricName=&amp;quot;weightedPrecision&amp;quot;)
+Precision_dt = evaluator.evaluate(predictions_dt)
+print(Precision_dt)
+&lt;/code>&lt;/pre>
+&lt;pre>&lt;code class="language-Python">evaluator = MulticlassClassificationEvaluator(labelCol='AQI_dis',predictionCol=&amp;quot;prediction&amp;quot;, metricName=&amp;quot;weightedRecall&amp;quot;)
+Recall_dt = evaluator.evaluate(predictions_dt)
+print(Recall_dt)
+&lt;/code>&lt;/pre>
+&lt;h3 id="55-cross-validation">5.5 Cross Validation&lt;/h3>
+&lt;h4 id="551-create-the-crossvalidator">5.5.1 Create the CrossValidator&lt;/h4>
+&lt;p>The first step for cross validation is to create the CrossValidator, which has three main components: estimator, grid and evaluator.
+The estimator is our target model for applying the cross validation function. The grid is the target hyper-parameters set for finding the best hyper-parameter combinations. The evaluator is the MulticlassClassificationEvaluator that we have already used in the modeling stage. Then, the CrossValidator also defines the number of fold that is used in the process of cross validation. We use 5-fold in our project.&lt;/p>
+&lt;pre>&lt;code class="language-Python">RFclassifier = cl.RandomForestClassifier(labelCol='AQI_dis')
+grid = tune.ParamGridBuilder()\
+.addGrid(RFclassifier.maxDepth, [8, 10, 12]) \
+.addGrid(RFclassifier.numTrees, [20, 25, 30])\
+.build()
+evaluator = ev.MulticlassClassificationEvaluator(predictionCol='prediction', labelCol='AQI_dis',metricName=&amp;quot;accuracy&amp;quot;,probabilityCol=&amp;quot;probability&amp;quot;)
+cv = tune.CrossValidator(
+estimator=RFclassifier,
+estimatorParamMaps=grid,
+evaluator=evaluator,
+numFolds=5
+)
+&lt;/code>&lt;/pre>
+&lt;h4 id="552-run-the-cross-validation-on-random-forest-model">5.5.2 Run the Cross validation on random forest model&lt;/h4>
+&lt;p>After building the model and transforming to get the prediction, the best hyper-parameter combination is the output.&lt;/p>
+&lt;pre>&lt;code class="language-Python">cvModel = cv.fit(train)
+prediction = cvModel.transform(test)
+parameters = [
+(
+[
+{key.name: paramValue}
+for key, paramValue
+in zip(
+params.keys(),
+params.values())
+], metric
+)
+for params, metric
+in zip(
+cvModel.getEstimatorParamMaps(),
+cvModel.avgMetrics
+)
+]
+print(sorted(parameters, key=lambda el: el[1], reverse=True)[0])
+&lt;/code>&lt;/pre>
+&lt;h3 id="56-evaluation">5.6 Evaluation&lt;/h3>
+&lt;h4 id="561-import-related-packages">5.6.1 Import related packages&lt;/h4>
+&lt;pre>&lt;code class="language-Python"># feature importance
+from sklearn.model_selection import train_test_split
+import matplotlib as plt
+import numpy as np
+from sklearn.preprocessing import StandardScaler
+from sklearn.ensemble import RandomForestClassifier as RF
+import matplotlib.pyplot as plt
+# confusion matrix
+from sklearn.model_selection import KFold
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import confusion_matrix
+&lt;/code>&lt;/pre>
+&lt;h4 id="562-feature-importance">5.6.2 Feature Importance&lt;/h4>
+&lt;p>Before exploring the feature importance in the random forest model, the format of data needs to be transformed, and the feature column also needs to be defined and transformed into single vector. The train_test_split step is building the foundation for the modeling of random forest.&lt;/p>
+&lt;pre>&lt;code class="language-Python">raw_data_pandas = raw_data.toPandas()
+raw_data_pandas.set_index(&amp;quot;index&amp;quot;)
+y = raw_data_pandas['AQI_dis']
+y = np.array(y)
+X = raw_data_pandas.loc[:,['Temperature','Wind Chill','Heat Index','Precipitation','Snow Depth','Wind Speed','Wind Gust','Wind Direction','Visibility','Relative Humidity']]
+scaler = StandardScaler()
+X = scaler.fit_transform(X)
+features_col = ['Temperature','Wind Chill','Heat Index','Precipitation','Snow Depth','Wind Speed','Wind Gust','Wind Direction','Visibility','Relative Humidity']
+features = raw_data_pandas.loc[:,features_col]
+scaler = StandardScaler()
+features = scaler.fit_transform(features)
+train_index,test_index = train_test_split(raw_data_pandas.index)
+&lt;/code>&lt;/pre>
+&lt;p>Building the random forest model based on the training set is the first step, and then, we obtain the feature importance by using the build-in function feature_importances.&lt;/p>
+&lt;pre>&lt;code class="language-Python">forest = RF()
+forest_fit = forest.fit(X[train_index], y[train_index])
+forest_predictions = forest_fit.predict(X[test_index])
+importances = forest_fit.feature_importances_[:7]
+std = np.std([tree.feature_importances_ for tree in forest.estimators_],
+axis=0)
+indices = np.argsort(importances)[::-1]
+print(&amp;quot;Feature ranking:&amp;quot;)
+for f in range(7):
+print(&amp;quot;%d. %s (%f)&amp;quot; % (f, features_col[f], importances[indices[f]]))
+plt.figure()
+plt.title(&amp;quot;Feature importances&amp;quot;)
+plt.bar(range(7), importances[indices], yerr=std[indices], color=&amp;quot;r&amp;quot;, align=&amp;quot;center&amp;quot;)
+plt.xticks(range(7), features_col,rotation=30)
+plt.xlim([-1, 7])
+plt.show()
+&lt;/code>&lt;/pre>
+&lt;p>Analyzing the graph and text in the output, it is easy to find the top three features are more importance than other features. The values of top 3 features are larger than 0.01, the differences between features can also be told from the bar chart.&lt;/p>
+&lt;h4 id="563-plot-the-confusion-matrix">5.6.3 Plot the Confusion Matrix&lt;/h4>
+&lt;p>Firstly, two custom functions are defined and constructed, which are run_cv and draw_confusion_matrices. The run_cv function is to obtain the prediction result of the given test set. And then, the predictions will perform as the parameter of the confusion_matrix function. The draw_confusion_matrices function is to visualize the confusion matrix in the multiclassification task.&lt;/p>
+&lt;pre>&lt;code class="language-Python">def run_cv(X,y,clf_class,**kwargs):
+kf = KFold(n_splits=5)
+y_pred = y.copy()
+for train_index, test_index in kf.split(X):
+X_train, X_test = X[train_index], X[test_index]
+y_train = y[train_index]
+clf = clf_class(**kwargs)
+clf.fit(X_train,y_train)
+y_pred[test_index] = clf.predict(X_test)
+return y_pred
+def draw_confusion_matrices(confusion_matricies,class_names):
+class_names = class_names.tolist()
+for cm in confusion_matrices:
+classifier, cm = cm[0], cm[1]
+print(cm)
+fig = plt.figure()
+ax = fig.add_subplot(111)
+cax = ax.matshow(cm)
+plt.title('Confusion matrix for %s' % classifier)
+fig.colorbar(cax)
+ax.set_xticklabels([''] + class_names)
+ax.set_yticklabels([''] + class_names)
+plt.xlabel('Predicted')
+plt.ylabel('True')
+plt.show()
+&lt;/code>&lt;/pre>
+&lt;p>Using the predefined function and the built-in function confusion_matrix, we can visualize the confusion matrix for three different classification models:DecisionTree,LogisticRegression and RandomForest.&lt;/p>
+&lt;pre>&lt;code class="language-Python">class_names = np.unique(y)
+confusion_matrices = [
+( &amp;quot;Decision Tree&amp;quot;, confusion_matrix(y,run_cv(X,y,DecisionTreeClassifier))) ,
+( &amp;quot;Random Forest&amp;quot;, confusion_matrix(y,run_cv(X,y,RF))),
+( &amp;quot;Logistic Regression&amp;quot;, confusion_matrix(y,run_cv(X,y,LogisticRegression)))
+]
+%matplotlib inline
+draw_confusion_matrices(confusion_matrices,class_names)
+&lt;/code>&lt;/pre>
+&lt;p>From the graph of confusion matrix, we can get the conclusion that most instances belongs to the class 1 of AQI. A large number of instances belongs to the class 2 of AQI, however, the model predicts that they belongs to the class 1 of AQI, resulting into the unsatisfied value of accuracy and other metrics.&lt;/p>
+&lt;h2 id="6-discussion-and-conclusion">6. Discussion and Conclusion&lt;/h2>
+&lt;p>In the feature importance stage, according to the result, the most important features is Temperature. If it is possible to continue, we can conduct a better or personalized preprocess work for Temperature, and the performance of the random forest model may be better.&lt;/p>
+&lt;p>Through the analysis of confusion matrix visualization, a large number of misclassified instances are predicted as the class 1 of AQI, but they actually belongs to the class 2 of AQI. This phenomenon may reveals why the performance of model is not satisfied. In future, if we can make the boundary value between class 1 and class 2 more clear by using some methods, the model will have a larger chance to classify those instances correctly. Hence, the performance of model will be improved.&lt;/p>
+&lt;p>In the future, we will also begin to consider the influence of historical air quality data, time information, and weather information on air quality prediction, using LSTM models to improve them, achieve short-term multiple predictions and attempt to improve accuracy&lt;sup>[14]&lt;/sup>.&lt;/p>
+&lt;p>Finally, in this project we learnt how to complete a complete project in both ml and spark environments and became familiar with the use of pyspark and the different modelling methods and processes. Although this consumed a lot of time and effort, it was worth it.&lt;/p>
+&lt;h2 id="7-references">7. References&lt;/h2>
+&lt;p>[1] Li M, Zhang L. Haze in China: Current and Future Challenges[J]. Environmental Pollution, 2014, 189 ( Complete ) : 85-86.&lt;br/>
+[2] Wang L. A Preliminary Study on the Evolution of Urban Functions in Lanzhou City[J]. Lanzhou Academic Journal, 1995(01):50-52.&lt;br/>
+[3] Chu, P. C., Chen, Y., Lu, S., Li, Z., &amp;amp; Lu, Y. (2008). Particulate air pollution in Lanzhou China. Environment International, 34(5), 698-713.&lt;br/>
+[4] Chen, L. H., Yu, Y., Chen, J. B., Li, W. Y., &amp;amp; Li, J. L. (2010). Characteristics of Main Air Pollution in Lanzhou During 2001&amp;ndash;2007. Plateau Meteorology, 29(6), 1627-1633.&lt;br/>
+[5] Yu, Y., Xia, D. S., Chen, L. H., Liu, N., Chen, J. B., &amp;amp; Gao, Y. H. (2010). Analysis of particulate pollution characteristics and its causes in Lanzhou, Northwest China. Huan jing ke xue= Huanjing kexue, 31(1), 22-28.&lt;br/>
+[6] Singh, Pramod, and Singh. Machine Learning with PySpark. Apress, 2004.&lt;br/>
+[7] Mansfield, Edward R., and Billy P. Helms. &amp;ldquo;Detecting multicollinearity.&amp;rdquo; The American Statistician 36.3a (1982): 158-160.&lt;br/>
+[8] Wang, Kunlun, Hongchun Yin, and Yiwen Chen. &amp;ldquo;The effect of environmental regulation on air quality: A study of new ambient air quality standards in China.&amp;rdquo; Journal of Cleaner Production 215 (2019): 268-279.&lt;br/>
+[9] Drabas, Tomasz, and Denny Lee. Learning PySpark. Packt Publishing Ltd, 2017.&lt;br/>
+[10] Terrell, George R., and David W. Scott. &amp;ldquo;Variable kernel density estimation.&amp;rdquo; The Annals of Statistics (1992): 1236-1265.&lt;br/>
+[11] Alin, Aylin. &amp;ldquo;Multicollinearity.&amp;rdquo; Wiley Interdisciplinary Reviews: Computational Statistics 2.3 (2010): 370-374.&lt;br/>
+[12] Franke, George R. &amp;ldquo;Multicollinearity.&amp;rdquo; Wiley international encyclopedia of marketing (2010).&lt;br/>
+[13] Schroeder, Mary Ann, Janice Lander, and Stacey Levine-Silverman. &amp;ldquo;Diagnosing and dealing with multicollinearity.&amp;rdquo; Western journal of nursing research 12.2 (1990): 175-187.&lt;br/>
+[14] Hable-Khandekar, V., &amp;amp; Srinath, P. (2017, August). Machine Learning Techniques for Air Quality Forecasting and Study on Real-Time Air Quality Monitoring. In 2017 International Conference on Computing, Communication, Control and Automation (ICCUBEA) (pp. 1-6). IEEE.&lt;/p></description></item></channel></rss>

@@ -6,6 +6,7 @@ import tempfile
 from urllib.parse import unquote, urlsplit
 import xml.etree.ElementTree as ET
 
+from contact_routes import LEGACY_CONTACT_ROUTES
 from promote_new import promote
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -80,6 +81,13 @@ def build(output):
         "/newVersion / 301!", "/newVersion/* /:splat 301!",
         "/newversion / 301!", "/newversion/* /:splat 301!",
     ]
+    for source_path, target in LEGACY_CONTACT_ROUTES.items():
+        target_file = output / target.lstrip("/")
+        if target.endswith("/"):
+            target_file = target_file / "index.html"
+        if not target_file.is_file():
+            raise FileNotFoundError(f"Missing contact-card redirect target: {target}")
+        redirects.append(f"{source_path} {target} 302!")
     for item in sorted(archive.iterdir()):
         name = item.name
         if (output / name / "index.html").is_file() or (output / name).is_file():

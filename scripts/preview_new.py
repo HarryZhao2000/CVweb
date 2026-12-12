@@ -6,6 +6,9 @@ from functools import partial
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
+
+from contact_routes import LEGACY_CONTACT_ROUTES
 
 
 SITE_ROOT = Path(__file__).resolve().parents[1] / "static" / "newVersion"
@@ -13,6 +16,18 @@ SITE_ROOT = Path(__file__).resolve().parents[1] / "static" / "newVersion"
 
 class PreviewHandler(SimpleHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
+
+    def send_head(self):
+        url = urlsplit(self.path)
+        target = LEGACY_CONTACT_ROUTES.get(url.path.rstrip("/"))
+        if target is None:
+            return super().send_head()
+        # A Location without a fragment lets the browser carry the QR key locally.
+        self.send_response(HTTPStatus.FOUND)
+        self.send_header("Location", urlunsplit(("", "", target, url.query, "")))
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+        return None
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-cache")

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f8f7f2">
+  <title>Contact card · Haoran Zhao</title>
+  <script src="../../theme.js"></script>
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../../appearance.css">
+  <link rel="stylesheet" href="./card.css">
+  <script src="../../liquid-selection.js" defer></script>
+  <script src="./card.js" defer></script>
+</head>
+<body>
+  <main class="contact-sheet" hidden>
+    <header>
+      <div class="card-bar">
+        <span data-text="cardTitle"></span>
+        <div class="card-languages" role="group" aria-label="Language / 语言">
+          <button type="button" lang="zh-Hans" data-language="zh" aria-pressed="false">中文</button>
+          <button type="button" lang="en" data-language="en" aria-pressed="false">English</button>
+        </div>
+      </div>
+      <h1 lang="en">Haoran Zhao</h1>
+      <p class="card-role" data-text="role"></p>
+      <div class="card-actions">
+        <a class="card-save" id="save-contact" download="Haoran-Zhao.vcf">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg>
+          <span data-text="saveContact"></span>
+        </a>
+        <a id="email">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+          <span data-text="sendEmail"></span>
+        </a>
+      </div>
+    </header>
+    <details class="card-method" name="contact-method">
+      <summary><span data-text="addWechat"></span><span class="disclosure-mark" aria-hidden="true"></span></summary>
+      <div class="method-body">
+        <figure>
+          <img id="qr" width="888" height="1131" alt="">
+          <figcaption data-text="qrHint"></figcaption>
+        </figure>
+        <dl><dt data-text="label"></dt><dd id="wechat" dir="ltr"></dd></dl>
+        <button class="method-action" type="button" data-copy="wechat" data-text="copy"></button>
+        <p class="copy-status" id="wechat-status" role="status"></p>
+      </div>
+    </details>
+    <details class="card-method" name="contact-method">
+      <summary><span data-text="addDiscord"></span><span class="disclosure-mark" aria-hidden="true"></span></summary>
+      <div class="method-body">
+        <dl><dt data-text="discordLabel"></dt><dd id="discord" dir="ltr"></dd></dl>
+        <div class="method-actions">
+          <a id="discord-profile" class="method-action" rel="noreferrer" data-text="openDiscord"></a>
+          <button class="method-action" type="button" data-copy="discord" data-text="copyDiscord"></button>
+        </div>
+        <p class="copy-status" id="discord-status" role="status"></p>
+      </div>
+    </details>
+    <footer>
+      <a href="../../"><span data-text="home"></span><span aria-hidden="true">→</span></a>
+    </footer>
+  </main>
+  <noscript><div class="card-noscript">
+    <p lang="en">Enable JavaScript to open this contact card, or visit the <a href="../../">academic homepage</a>.</p>
+    <p lang="zh-Hans">启用 JavaScript 即可查看联系卡，也可以前往<a href="../../">学术主页</a>。</p>
+  </div></noscript>
+</body>
+</html>

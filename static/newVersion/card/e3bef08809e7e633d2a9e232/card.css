@@ -1,0 +1,82 @@
+body { display: flow-root; }
+html:not([data-card-unlocked]) .appearance { visibility: hidden; }
+.contact-sheet, .card-noscript {
+  width: min(calc(100% - 40px), 530px);
+  margin: clamp(30px, 9vh, 92px) auto;
+}
+.card-bar, .card-languages, .card-actions, .method-actions,
+.contact-sheet footer a, .card-method summary { display: flex; align-items: center; }
+.card-bar {
+  justify-content: space-between;
+  gap: 12px;
+  border-block: 1px solid var(--rule);
+  padding-block: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.card-languages { gap: 3px; }
+.card-languages button {
+  min-height: 38px;
+  min-width: 44px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.card-languages [aria-pressed="true"] {
+  color: var(--ui-glass-ink);
+  background: var(--ui-glass-selected);
+  border-color: var(--ui-glass-edge);
+}
+.contact-sheet h1 { margin-top: clamp(32px, 6.5vh, 64px); font-size: clamp(49px, 10vw, 78px); }
+.card-role { max-width: 32ch; margin-top: 12px; font-size: clamp(15px, 2.5vw, 18px); line-height: 1.5; color: var(--muted); }
+.card-actions { flex-wrap: wrap; gap: 8px; margin-block: 25px clamp(28px, 6vh, 50px); }
+.card-actions a, .method-action {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 44px;
+  border: 1px solid var(--ui-glass-edge);
+  border-radius: 8px;
+  padding: 8px 14px;
+  color: var(--ui-glass-ink);
+  background: var(--ui-glass-pane);
+  font-size: 14px; font-weight: 550;
+  cursor: pointer;
+}
+.card-actions svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.card-actions .card-save { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.card-method { border-top: 1px solid var(--rule); }
+.card-method summary { justify-content: space-between; gap: 12px; padding-block: 17px; list-style: none; cursor: pointer; font-size: 18px; }
+.card-method summary::-webkit-details-marker { display: none; }
+.disclosure-mark { position: relative; width: 14px; height: 14px; margin-right: 4px; flex: none; color: var(--muted); }
+.disclosure-mark::before, .disclosure-mark::after {
+  content: ''; position: absolute; top: 50%; left: 0; right: 0; border-top: 1px solid currentColor;
+}
+.disclosure-mark::after { transform: rotate(90deg); }
+.card-method[open] .disclosure-mark::after { display: none; }
+.method-body { padding: 0 0 22px; }
+.method-body img { width: min(100%, 248px); height: auto; border: 1px solid var(--rule); border-radius: 6px; }
+.method-body figcaption, .copy-status, .method-body dt { color: var(--muted); font-size: 13px; line-height: 1.55; }
+.method-body figcaption { margin-top: 8px; max-width: 42ch; }
+.method-body dl { margin: 0 0 10px; }
+.method-body figure + dl { margin-top: 18px; }
+.method-body dd { margin: 4px 0 0; font: 16px/1.35 var(--mono); overflow-wrap: anywhere; user-select: all; }
+.method-actions { flex-wrap: wrap; gap: 8px; }
+.method-action { background: transparent; font-size: 13px; }
+.copy-status:not(:empty) { margin-top: 8px; }
+.contact-sheet footer { border-top: 1px solid var(--rule); padding-top: 6px; }
+.contact-sheet footer a { width: fit-content; min-height: 44px; gap: 9px; color: var(--accent); font-size: 14px; }
+.card-noscript p { line-height: 1.6; margin-bottom: 1em; }
+.card-noscript a, .contact-sheet a:hover, .contact-sheet button:hover { text-decoration: underline; text-underline-offset: .19em; }
+@media (max-width: 420px) {
+  .contact-sheet, .card-noscript { width: calc(100% - 32px); }
+}
+[data-compact-appearance] .contact-sheet { margin-bottom: calc(75px + env(safe-area-inset-bottom, 0px)); }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .card-actions a:not(.card-save), .card-languages [aria-pressed="true"] { background: var(--pane); border-color: currentColor; }
+}
+@media (forced-colors: active) {
+  .card-actions a, .method-action, .card-languages [aria-pressed="true"] { border-color: ButtonText; }
+  .card-languages [aria-pressed="true"] { outline: 1px solid Highlight; }
+}

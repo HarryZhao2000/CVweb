@@ -1,0 +1,211 @@
+.appearance {
+  position: fixed;
+  z-index: 48;
+  right: clamp(3px, calc((100% - 1340px) / 5), 28px);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ui-glass-ink);
+  --shine-x: 25%;
+  --shine-y: 12%;
+}
+.appearance-panel, .appearance-toggle {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  margin: 0;
+  border: 1px solid var(--ui-glass-edge);
+  color: inherit;
+  background-color: var(--pane);
+  box-shadow: 0 2px 7px -3px var(--ui-glass-shadow);
+}
+.appearance-panel {
+  --lens-gutter: 3px;
+  --lens-radius: 9px;
+  display: grid;
+  width: 52px;
+  min-inline-size: 0;
+  padding: var(--lens-gutter);
+  border-radius: 13px;
+}
+.appearance-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 13px;
+  cursor: pointer;
+  transition: transform .16s ease-out;
+}
+/* Keep a narrow clear edge for the sampled image. The uninterrupted sheet
+   under all three labels holds their contrast over light or dark artwork. */
+.appearance-panel::before, .appearance-toggle::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--paper) 34%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 7px calc(100% - 7px), transparent);
+  mask-image: linear-gradient(90deg, transparent, black 7px calc(100% - 7px), transparent);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .appearance-panel, .appearance-toggle {
+    background-color: var(--ui-glass-pane);
+    -webkit-backdrop-filter: blur(2px) var(--surface-refraction, saturate(1));
+    backdrop-filter: blur(2px) var(--surface-refraction, saturate(1));
+  }
+}
+.appearance-sample {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+  filter: var(--surface-sample-filter, none);
+  -webkit-mask-image: linear-gradient(to bottom, black, transparent 9px calc(100% - 9px), black),
+    linear-gradient(to right, black, transparent 10px calc(100% - 10px), black);
+  mask-image: linear-gradient(to bottom, black, transparent 9px calc(100% - 9px), black),
+    linear-gradient(to right, black, transparent 10px calc(100% - 10px), black);
+}
+.appearance-sample canvas { display: block; width: 100%; height: 100%; border-radius: inherit; }
+
+.appearance-lens {
+  box-sizing: border-box;
+  position: absolute;
+  z-index: 2;
+  top: var(--lens-top, 0px);
+  height: var(--lens-height, 0px);
+  left: var(--lens-left, var(--lens-gutter));
+  width: var(--lens-width, 44px);
+  box-shadow: inset 0 0 0 1px var(--ui-glass-edge);
+  border-radius: var(--lens-radius);
+  pointer-events: none;
+  opacity: 0;
+  background: var(--ui-glass-selected);
+}
+.appearance-panel[data-lens] .appearance-lens { opacity: 1; }
+.appearance-lens::before, .appearance-lens::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.appearance-lens::before {
+  background: radial-gradient(ellipse 54% 12% at var(--shine-x) var(--shine-y),
+    var(--ui-glass-glint), transparent 95%);
+  opacity: .28;
+}
+.appearance-lens::after {
+  background:
+    radial-gradient(ellipse 3px 20% at 0 50%, var(--ui-glass-glint), transparent),
+    radial-gradient(ellipse 3px 20% at 100% 50%, var(--ui-glass-glint), transparent);
+  opacity: calc(.48 * var(--lens-strain, 0));
+}
+.appearance-panel[data-lit] .appearance-lens::before { opacity: .5; }
+.appearance-panel[data-pressed] .appearance-lens::before { opacity: .65; }
+
+.appearance-option { position: relative; z-index: 3; display: block; cursor: pointer; }
+.appearance-toggle-icon { position: relative; z-index: 3; display: grid; place-items: center; pointer-events: none; }
+.appearance svg { flex: none; width: 18px; height: 18px; }
+.appearance-toggle svg { width: 21px; height: 21px; }
+.appearance-choice {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 46px;
+  gap: 2px;
+  border-radius: var(--lens-radius);
+  color: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.appearance-option input:checked + .appearance-choice { background-color: var(--ui-glass-selected); font-weight: 650; }
+.appearance-panel[data-lens] input:checked + .appearance-choice { background-color: transparent; }
+@media (hover: hover) {
+  .appearance-option:hover .appearance-choice { text-decoration: underline; text-underline-offset: .22em; }
+}
+.appearance-option input:focus-visible + .appearance-choice, .appearance-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+.appearance-toggle:is([data-pressed], :active) { transform: scale(.965); }
+.appearance-toggle:is([data-lit], [aria-expanded="true"])::before {
+  background-image: radial-gradient(ellipse 65% 27% at var(--shine-x) var(--shine-y),
+    color-mix(in srgb, var(--ui-glass-glint) 45%, transparent), transparent 90%);
+}
+
+[data-compact-appearance] .appearance {
+  /* Keep the whole route from the button to any option inside the control. */
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: 8px;
+  top: auto;
+  right: calc(14px + env(safe-area-inset-right, 0px));
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  transform: none;
+}
+[data-compact-appearance] .appearance-panel {
+  --lens-gutter: 4px;
+  width: 146px;
+  max-height: calc(100dvh - 80px - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  border-radius: 14px;
+}
+[data-compact-appearance] .appearance-choice {
+  position: relative;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 11px;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+[data-compact-appearance] .appearance-option input:checked + .appearance-choice::after {
+  content: '';
+  margin-inline-start: auto;
+  width: 5px; height: 9px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+[data-compact-appearance] .site-footer .footer-row {
+  padding-bottom: calc(65px + env(safe-area-inset-bottom, 0px));
+}
+@media (prefers-reduced-motion: reduce) {
+  .appearance-panel, .appearance-toggle { --shine-x: 25% !important; --shine-y: 12% !important; }
+  .appearance-toggle, .appearance-toggle:is([data-pressed], :active) { transform: none; transition: none; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .appearance-panel, .appearance-toggle {
+    background: var(--pane);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .appearance-lens, .appearance-sample, .appearance-panel::before, .appearance-toggle::before { display: none; }
+  .appearance-panel[data-lens] input:checked + .appearance-choice {
+    background-color: color-mix(in srgb, var(--paper) 82%, var(--ui-glass-ink));
+  }
+}
+@media (prefers-contrast: more) {
+  .appearance-option input:checked + .appearance-choice { box-shadow: inset 0 0 0 1px currentColor; }
+}
+@media (forced-colors: active) {
+  .appearance-panel, .appearance-toggle { color: ButtonText; background: Canvas; border-color: ButtonText; }
+  .appearance-choice { color: ButtonText; }
+  .appearance-option input:checked + .appearance-choice { outline: 1px solid Highlight; outline-offset: -2px; }
+  .appearance-option input:focus-visible + .appearance-choice, .appearance-toggle:focus-visible { outline: 2px dashed Highlight; }
+}
+@media print {
+  .appearance { display: none; }
+}

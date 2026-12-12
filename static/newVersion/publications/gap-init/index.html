@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f7f2">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#222320">
+  <script src="../../theme.js"></script>
+  <title>When Is Rank-1 Enough? Geometry-Guided Initialization for Parameter-Efficient Fine-Tuning — Haoran Zhao</title>
+  <meta name="description" content="A geometry-guided initialization aligns rank-1 LoRA with the modality gap in a multimodal model.">
+  <link rel="canonical" href="https://haoranzhao.com/newversion/publications/gap-init/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="When Is Rank-1 Enough? Geometry-Guided Initialization for Parameter-Efficient Fine-Tuning — Haoran Zhao">
+  <meta property="og:description" content="A geometry-guided initialization aligns rank-1 LoRA with the modality gap in a multimodal model.">
+  <meta property="og:url" content="https://haoranzhao.com/newversion/publications/gap-init/">
+  <meta property="og:image" content="https://haoranzhao.com/newversion/assets/headers/paper-gap-init.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../../navigation.css">
+  <link rel="stylesheet" href="../../glass.css">
+  <link rel="stylesheet" href="../../appearance.css">
+  <script src="../../liquid-selection.js" defer></script>
+  <script src="../../nav-optics.js" defer></script>
+  <script src="../../glass.js" defer></script>
+  <script src="../../navigation.js" defer></script>
+  <script src="../../share.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="30" height="30" alt="">Haoran Zhao</a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="../../#about">About</a>
+        <a href="../../#research" aria-current="location">Research</a>
+        <a href="../../news/">News</a>
+        <a href="../../contact/" class="nav-contact">Contact <span aria-hidden="true">→</span></a>
+      </nav>
+      <details class="menu-disclosure">
+        <summary>Menu</summary>
+        <nav class="mobile-nav" aria-label="Main navigation">
+          <a href="../../#about">About</a>
+          <a href="../../#research" aria-current="location">Research</a>
+          <a href="../../news/">News</a>
+          <a href="../../contact/" class="nav-contact">Contact <span aria-hidden="true">→</span></a>
+        </nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="wrap detail">
+      <article>
+        <header class="detail-head">
+          <div class="title-band">
+            <img class="title-art" src="../../assets/headers/paper-gap-init.webp" width="1000" height="500" alt="" decoding="async">
+            <a class="back" href="../"><span aria-hidden="true">←</span> Publications</a>
+            <p class="meta">ICML 2026 · Accepted</p>
+            <h1 class="detail-title">When Is Rank-1 Enough? Geometry-Guided Initialization for Parameter-Efficient Fine-Tuning</h1>
+          </div>
+          <p class="lede"><strong>Haoran Zhao</strong>, Soyeon Caren Han, Eduard Hovy</p>
+
+          <p class="paper-authors">Forty-third International Conference on Machine Learning</p>
+          <div class="detail-actions"><a href="https://arxiv.org/pdf/2602.01522">PDF</a>
+            <a href="https://github.com/HaoranZhao2000/Gap-Init">Code</a>
+            <a href="https://haoranzhao.com/publication/gap-init/cite.bib">BibTeX</a>
+            <a href="../../projects/gap-init/">Project</a></div>
+        </header>
+        <div class="prose">
+          <h2>Abstract</h2>
+          <p>Gap-Init is a geometry-aware initialization strategy that enables stable and effective rank-1 LoRA adaptation for multimodal large language models. By aligning the LoRA update direction with an estimated modality-gap vector, Gap-Init overcomes the orthogonality catastrophe that causes standard rank-1 training to collapse. In high-dimensional spaces, a randomly initialized rank-1 direction is almost surely orthogonal to the modality-gap axis, resulting in severe gradient suppression. Gap-Init identifies this geometry-salient direction from a small calibration set and uses it to initialize the LoRA update direction while preserving the pretrained model behavior.</p>
+          <figure>
+          <img src="../../assets/papers/gap-init.png" width="2000" height="1002" alt="Captioning and VQA results alongside an illustration of a rank-1 update aligned with the modality gap." loading="lazy" decoding="async">
+
+        </figure>
+        </div>
+      </article>
+    </main>
+  <footer class="site-footer" id="contact">
+    <div class="wrap footer-row">
+      <a class="footer-brand" href="../../">Haoran Zhao</a>
+      <nav aria-label="Footer navigation">
+        <a href="../../projects/">Projects</a>
+        <a href="../../publications/">Publications</a>
+        <a href="../../contact/">Contact</a>
+        <a href="./" data-share>Share page <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </footer>
+  <p id="share-status" role="status" class="share-status"></p>
+</body>
+</html>

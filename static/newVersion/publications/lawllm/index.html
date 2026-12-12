@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f7f2">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#222320">
+  <script src="../../theme.js"></script>
+  <title>LawLLM: Law Large Language Model for the US Legal System — Haoran Zhao</title>
+  <meta name="description" content="LawLLM models three tasks in US legal research: similar case retrieval, precedent case recommendation, and legal judgment prediction.">
+  <link rel="canonical" href="https://haoranzhao.com/newversion/publications/lawllm/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="LawLLM: Law Large Language Model for the US Legal System — Haoran Zhao">
+  <meta property="og:description" content="LawLLM models three tasks in US legal research: similar case retrieval, precedent case recommendation, and legal judgment prediction.">
+  <meta property="og:url" content="https://haoranzhao.com/newversion/publications/lawllm/">
+  <meta property="og:image" content="https://haoranzhao.com/newversion/assets/headers/paper-lawllm.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../../navigation.css">
+  <link rel="stylesheet" href="../../glass.css">
+  <link rel="stylesheet" href="../../appearance.css">
+  <script src="../../liquid-selection.js" defer></script>
+  <script src="../../nav-optics.js" defer></script>
+  <script src="../../glass.js" defer></script>
+  <script src="../../navigation.js" defer></script>
+  <script src="../../share.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="30" height="30" alt="">Haoran Zhao</a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="../../#about">About</a>
+        <a href="../../#research" aria-current="location">Research</a>
+        <a href="../../news/">News</a>
+        <a href="../../contact/" class="nav-contact">Contact <span aria-hidden="true">→</span></a>
+      </nav>
+      <details class="menu-disclosure">
+        <summary>Menu</summary>
+        <nav class="mobile-nav" aria-label="Main navigation">
+          <a href="../../#about">About</a>
+          <a href="../../#research" aria-current="location">Research</a>
+          <a href="../../news/">News</a>
+          <a href="../../contact/" class="nav-contact">Contact <span aria-hidden="true">→</span></a>
+        </nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="wrap detail">
+      <article>
+        <header class="detail-head">
+          <div class="title-band">
+            <img class="title-art" src="../../assets/headers/paper-lawllm.webp" width="1000" height="500" alt="" decoding="async">
+            <a class="back" href="../"><span aria-hidden="true">←</span> Publications</a>
+            <p class="meta">CIKM 2024 · Accepted</p>
+            <h1 class="detail-title">LawLLM: Law Large Language Model for the US Legal System</h1>
+          </div>
+          <p class="lede">Dong Shu, <strong>Haoran Zhao</strong>, Xukun Liu, David Demeter, Mengnan Du, Yongfeng Zhang</p>
+
+          <p class="paper-authors">33rd ACM International Conference on Information and Knowledge Management, Applied Research Paper Track</p>
+          <div class="detail-actions"><a href="https://arxiv.org/pdf/2407.21065">PDF</a>
+            <a href="https://haoranzhao.com/publication/lawllm/cite.bib">BibTeX</a>
+            <a href="https://doi.org/10.48550/arXiv.2407.21065">DOI</a></div>
+        </header>
+        <div class="prose">
+          <h2>Abstract</h2>
+          <p>In the rapidly evolving field of legal analytics, finding relevant cases and accurately predicting judicial outcomes are challenging because of the complexity of legal language, which often includes specialized terminology, complex syntax, and historical context. Moreover, the subtle distinctions between similar and precedent cases require a deep understanding of legal knowledge. Researchers often conflate these concepts, making it difficult to develop specialized techniques to effectively address these nuanced tasks. In this paper, we introduce the Law Large Language Model (LawLLM), a multi-task model specifically designed for the US legal domain to address these challenges. LawLLM excels at Similar Case Retrieval (SCR), Precedent Case Recommendation (PCR), and Legal Judgment Prediction (LJP). By clearly distinguishing between precedent and similar cases, we provide essential clarity, guiding future research in developing specialized strategies for these tasks. We propose customized data preprocessing techniques for each task that transform raw legal data into a trainable format. Furthermore, we also use techniques such as in-context learning (ICL) and advanced information retrieval methods in LawLLM. The evaluation results demonstrate that LawLLM consistently outperforms existing baselines in both zero-shot and few-shot scenarios, offering unparalleled multi-task capabilities and filling critical gaps in the legal domain.</p>
+          <figure>
+          <img src="../../assets/papers/lawllm.png" width="1330" height="572" alt="Overview of the LawLLM data pipeline and the inputs and outputs for its three legal tasks." loading="lazy" decoding="async">
+
+        </figure>
+        </div>
+      </article>
+    </main>
+  <footer class="site-footer" id="contact">
+    <div class="wrap footer-row">
+      <a class="footer-brand" href="../../">Haoran Zhao</a>
+      <nav aria-label="Footer navigation">
+        <a href="../../projects/">Projects</a>
+        <a href="../../publications/">Publications</a>
+        <a href="../../contact/">Contact</a>
+        <a href="./" data-share>Share page <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </footer>
+  <p id="share-status" role="status" class="share-status"></p>
+</body>
+</html>

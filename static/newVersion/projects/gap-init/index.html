@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f7f2">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#222320">
+  <script src="../../theme.js"></script>
+  <title>Gap-Init — Haoran Zhao</title>
+  <meta name="description" content="Geometry-guided initialization for rank-1 LoRA, with method, evaluation results and runnable examples.">
+  <link rel="canonical" href="https://haoranzhao.com/newversion/projects/gap-init/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Gap-Init — Haoran Zhao">
+  <meta property="og:description" content="Geometry-guided initialization for rank-1 LoRA, with method, evaluation results and runnable examples.">
+  <meta property="og:url" content="https://haoranzhao.com/newversion/projects/gap-init/">
+  <meta property="og:image" content="https://haoranzhao.com/newversion/assets/headers/project-gap-init.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../../navigation.css">
+  <link rel="stylesheet" href="../../glass.css">
+  <link rel="stylesheet" href="../../appearance.css">
+  <script src="../../liquid-selection.js" defer></script>
+  <script src="../../nav-optics.js" defer></script>
+  <script src="../../glass.js" defer></script>
+  <script src="../../navigation.js" defer></script>
+  <script src="../../share.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="../../"><img src="../../assets/mark.svg" width="30" height="30" alt="">Haoran Zhao</a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="../../#about">About</a>
+        <a href="../../#research" aria-current="location">Research</a>
+        <a href="../../news/">News</a>
+        <a href="../../contact/" class="nav-contact">Contact <span aria-hidden="true">→</span></a>
+      </nav>
+      <details class="menu-disclosure">
+        <summary>Menu</summary>
+        <nav class="mobile-nav" aria-label="Main navigation">
+          <a href="../../#about">About</a>
+          <a href="../../#research" aria-current="location">Research</a>
+          <a href="../../news/">News</a>
+          <a href="../../contact/" class="nav-contact">Contact <span aria-hidden="true">→</span></a>
+        </nav>
+      </details>
+    </div>
+  </header>
+  <main id="main" class="wrap detail">
+      <article>
+        <header class="detail-head">
+          <div class="title-band">
+            <img class="title-art" src="../../assets/headers/project-gap-init.webp" width="1000" height="500" alt="" decoding="async">
+            <a class="back" href="../../publications/gap-init/"><span aria-hidden="true">←</span> Publication</a>
+            <p class="meta">ICML 2026 · Accepted · Project</p>
+            <h1 class="detail-title">Gap-Init</h1>
+          </div>
+          <p class="lede">Geometry-guided initialization for parameter-efficient fine-tuning of multimodal large language models.</p>
+          <p class="paper-authors"><strong>Haoran Zhao</strong>, Soyeon Caren Han, Eduard Hovy · University of Melbourne</p>
+          <div class="detail-actions">
+            <a href="https://arxiv.org/pdf/2602.01522">Paper PDF</a>
+            <a href="https://github.com/HaoranZhao2000/Gap-Init">Code</a>
+            <a href="#method">Method</a>
+            <a href="#results">Results</a>
+            <a href="#quickstart">Quick start</a>
+            <a href="#citation">Citation</a>
+          </div>
+        </header>
+        <div class="prose">
+          <section aria-labelledby="overview">
+            <h2 id="overview">Overview</h2>
+            <p>Gap-Init estimates a modality-gap vector from a small calibration set and uses it to initialize rank-1 LoRA. Aligning the update with this direction preserves the pretrained model’s behavior at initialization and allows gradients to flow along the gap axis.</p>
+            <figure>
+          <img src="../../assets/papers/gap-init.png" width="2000" height="1002" alt="Captioning and VQA results alongside an illustration of a rank-1 update aligned with the modality gap." loading="lazy" decoding="async">
+          <figcaption>Gap-Init aligns rank-1 LoRA updates with the modality-gap direction, restoring gradient flow along that axis.</figcaption>
+        </figure>
+            <p>On COCO captioning, rank-1 Gap-Init reaches a CIDEr score of 140.59. It matches or surpasses rank-8 performance with one eighth of the LoRA parameters. The initialization step needs 256 calibration samples and no training. Across seeds, the CIDEr standard deviation drops from 7.10 to 1.44.</p>
+          </section>
+          <section aria-labelledby="method">
+            <h2 id="method">Method</h2>
+            <p>In high-dimensional spaces, a random rank-1 LoRA direction is almost surely orthogonal to the modality-gap axis. Gap-Init chooses an update direction that receives a gradient signal from the start.</p>
+            <ol>
+              <li><strong>Identify the modality gap.</strong> Estimate the translation between vision and text representations from a small calibration set.</li>
+              <li><strong>Align rank-1 LoRA.</strong> Set the first column of the LoRA B matrix to the normalized gap direction and initialize A to zero.</li>
+              <li><strong>Restore gradient flow.</strong> The update projects onto the modality-gap axis.</li>
+            </ol>
+            <pre><code>Input:  Pretrained MLLM, calibration set D_cal, LoRA rank r
+Output: Initialized LoRA matrices (B, A)
+
+1. Extract aligned embeddings:
+   z_v = projection(vision_encoder(x_img))
+   z_t = text_encoder(x_txt)
+   g_i = z_t - z_v
+
+2. Estimate layer-wise gaps:
+   g_l = mean(smooth(g_i))
+
+3. Initialize LoRA:
+   B[:, 0] = g / ||g||
+   A = 0
+
+Return (B, A)</code></pre>
+          </section>
+          <section aria-labelledby="results">
+            <h2 id="results">Results</h2>
+            <p>On COCO captioning, Gap-Init improves the CIDEr score under both the Naive and GG-Safe training configurations.</p>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="COCO captioning by initialization and training configuration"><table>
+              <caption>COCO captioning by initialization and training configuration</caption>
+            <thead>
+              <tr>
+                <th scope="col">Configuration</th>
+                <th scope="col">CIDEr</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Naive + Random Init</td>
+                <td>98.08</td>
+              </tr>
+              <tr>
+                <td>GG-Safe + Random Init</td>
+                <td>102.15</td>
+              </tr>
+              <tr>
+                <td>GG-Safe + Gap-Init</td>
+                <td>140.06</td>
+              </tr>
+              <tr>
+                <td><strong>Naive + Gap-Init</strong></td>
+                <td><strong>140.59</strong></td>
+              </tr>
+            </tbody>
+          </table></div>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Captioning performance across noise levels"><table>
+              <caption>Captioning performance across noise levels</caption>
+            <thead>
+              <tr>
+                <th scope="col">Noise Level</th>
+                <th scope="col">CIDEr</th>
+                <th scope="col">BLEU-4</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>0.0</td>
+                <td>141.84</td>
+                <td>42.55</td>
+              </tr>
+              <tr>
+                <td>0.2</td>
+                <td>140.04</td>
+                <td>41.62</td>
+              </tr>
+              <tr>
+                <td>0.6</td>
+                <td><strong>142.00</strong></td>
+                <td><strong>43.43</strong></td>
+              </tr>
+              <tr>
+                <td>1.0</td>
+                <td>133.45</td>
+                <td>39.62</td>
+              </tr>
+            </tbody>
+          </table></div>
+          </section>
+          <section aria-labelledby="quickstart">
+            <h2 id="quickstart">Quick start</h2>
+            <p>The codebase supports gap-vector diagnostics, Gap-Init training, and evaluation on captioning and visual question answering.</p>
+            <h3>Install</h3>
+            <p>Create the project environment.</p>
+            <pre><code>git clone https://github.com/HaoranZhao2000/Gap-Init.git
+cd Gap-Init
+conda env create -f environment.yml
+conda activate gapinit</code></pre>
+            <h3>Extract gaps</h3>
+            <p>Estimate gap vectors from a calibration set.</p>
+            <pre><code>python run_diagnostics_master.py \
+  --config configs/gap_init_rank1_naive.yaml \
+  --target_module text \
+  --num_samples 256</code></pre>
+            <h3>Train and evaluate</h3>
+            <p>Run rank-1 Gap-Init adaptation.</p>
+            <pre><code>python train_caption_master.py \
+  --config configs/gap_init_rank1_naive.yaml \
+  --seed 42
+
+python eval_master.py \
+  --model_path output/gap_init_rank1_naive_seed42 \
+  --task caption</code></pre>
+          </section>
+          <section aria-labelledby="citation">
+            <h2 id="citation">Citation</h2>
+            <pre><code>@inproceedings{zhao2026rank,
+  title={When Is Rank-1 Enough? Geometry-Guided Initialization for Parameter-Efficient Fine-Tuning},
+  author={Zhao, Haoran and Han, Soyeon Caren and Hovy, Eduard},
+  booktitle={Forty-third International Conference on Machine Learning},
+  year={2026},
+  url={https://openreview.net/pdf?id=Umu6IsAUbS}
+}</code></pre>
+            <p><a href="https://haoranzhao.com/publication/gap-init/cite.bib">Download BibTeX</a></p>
+          </section>
+          <p>The <a href="https://github.com/HaoranZhao2000/Gap-Init">Gap-Init repository</a> contains the source code under the MIT license and the README from which this page was adapted.</p>
+        </div>
+      </article>
+    </main>
+  <footer class="site-footer" id="contact">
+    <div class="wrap footer-row">
+      <a class="footer-brand" href="../../">Haoran Zhao</a>
+      <nav aria-label="Footer navigation">
+        <a href="../../projects/">Projects</a>
+        <a href="../../publications/">Publications</a>
+        <a href="../../contact/">Contact</a>
+        <a href="./" data-share>Share page <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </footer>
+  <p id="share-status" role="status" class="share-status"></p>
+</body>
+</html>

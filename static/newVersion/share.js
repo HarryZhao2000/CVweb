@@ -1,14 +1,15 @@
 const statusMessage = document.getElementById('share-status');
 let clearStatus;
 
-function showLink(url) {
+function showCopyDialog(value, label) {
   const dialog = document.createElement('dialog');
   dialog.className = 'share-dialog';
   dialog.setAttribute('aria-labelledby', 'share-title');
-  dialog.innerHTML = '<h2 id="share-title">Copy this link</h2><input aria-label="Share link" readonly><form method="dialog"><button class="button">Done</button></form>';
+  dialog.innerHTML = '<h2 id="share-title"></h2><input readonly aria-labelledby="share-title"><form method="dialog"><button class="button">Done</button></form>';
   document.body.append(dialog);
   const input = dialog.querySelector('input');
-  input.value = url;
+  dialog.querySelector('h2').textContent = label;
+  input.value = value;
   dialog.addEventListener('close', () => dialog.remove(), { once: true });
   dialog.showModal();
   input.focus();
@@ -26,13 +27,17 @@ async function shareLink(link) {
       if (error.name === 'AbortError') return;
     }
   }
+  await copyValue(url, 'Link copied', 'Copy this link');
+}
+
+async function copyValue(value, confirmation, label) {
   try {
-    await navigator.clipboard.writeText(url);
-    statusMessage.textContent = 'Link copied';
+    await navigator.clipboard.writeText(value);
+    statusMessage.textContent = confirmation;
     window.clearTimeout(clearStatus);
     clearStatus = window.setTimeout(() => { statusMessage.textContent = ''; }, 2400);
   } catch {
-    showLink(url);
+    showCopyDialog(value, label);
   }
 }
 
@@ -42,4 +47,14 @@ for (const link of document.querySelectorAll('a[data-share]')) {
     event.preventDefault();
     shareLink(link);
   });
+}
+
+const contactActions = document.querySelector('[data-contact-actions]');
+if (contactActions) {
+  const address = document.querySelector('.email-address').textContent.replace(' [at] ', '@').trim();
+  document.getElementById('compose-email').href = 'mailto:' + address;
+  document.getElementById('copy-email').addEventListener('click', () => {
+    copyValue(address, 'Email address copied', 'Copy this email address');
+  });
+  contactActions.hidden = false;
 }

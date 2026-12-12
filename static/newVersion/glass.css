@@ -1,0 +1,35 @@
+/* A transparent core, a curved reflective rim and a separate shadow keep
+   highlights independent of the type printed on each control. */
+.glass-control { --light-x: 18%; --light-y: 0%; --rim-angle: 314deg; }
+.glass-control { position: relative; isolation: isolate; }
+.glass-control::after {
+  content: ''; position: absolute; inset: 0; z-index: 1; padding: 1.5px; border-radius: inherit; pointer-events: none;
+  background: conic-gradient(from var(--rim-angle), light-dark(white, #dedacaab) 0deg,
+    light-dark(#fff8, #dfddc95c) 24deg, transparent 70deg, light-dark(#8a7f7138, #10110b80) 116deg,
+    light-dark(#fff3e3c4, #bab8a8a3) 168deg, light-dark(#fff8, #d5d3bd61) 188deg,
+    transparent 224deg, light-dark(#87766838, #0d0e0961) 276deg, light-dark(#fffe, #e8e3d2a6) 348deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+}
+.glass-control {
+  --sx: 1; --sy: 1; --height: 0px;
+  transform: perspective(480px) translateY(var(--height)) rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg)) scale(var(--sx), var(--sy));
+  transition: transform 390ms cubic-bezier(.2, 1.55, .3, 1), box-shadow 170ms;
+}
+.glass-control[data-lit] { --sx: 1.035; --sy: 1.045; --height: -1.5px; }
+.glass-control[data-pressed], .glass-control:active { --sx: 1.025; --sy: .925; --height: 1px; transition-duration: 85ms; }
+.glass-control::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(ellipse at var(--light-x) var(--light-y), light-dark(#fff9ed5c, #dbd9c528), light-dark(#e8ddce10, #bdbda908) 37%, transparent 65%);
+  box-shadow: inset 0 1.5px 2px light-dark(#fff9, #d6d2c342), inset 0 -1.5px 3px light-dark(#aaa29052, #06070466);
+  -webkit-backdrop-filter: saturate(1.18) blur(3px); backdrop-filter: var(--surface-refraction, blur(3px)) saturate(1.18);
+}
+.glass-control[data-lit]::before {
+  background: radial-gradient(ellipse 65% 150% at var(--light-x) var(--light-y), light-dark(#fff9ed94, #d5d2bd42), light-dark(#e7ddcc42, #a5a58e20) 32%, transparent 78%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-control { transform: none; transition: none; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active), print {
+  .glass-control::before, .glass-control::after { display: none; }
+}

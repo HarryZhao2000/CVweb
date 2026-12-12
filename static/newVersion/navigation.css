@@ -117,7 +117,7 @@
   font: 500 24px/1 var(--display, Georgia, serif);
   letter-spacing: -.045em;
 }
-.masthead .brand img { width: 22px; height: 22px; border-radius: 4px; box-shadow: 0 0 0 1px light-dark(transparent, var(--nav-edge)); }
+.masthead .brand img { width: 32px; height: 28px; flex: none; }
 .masthead .desktop-nav { position: relative; display: flex; align-items: center; gap: 3px; }
 /* Keep the moving glass below the link text. */
 .masthead :is(.desktop-nav, .mobile-nav) {
@@ -221,7 +221,7 @@
   :root { --masthead-height: 56px; --masthead-inset: 8px; }
   .masthead .masthead-inner { padding-inline: 9px 5px; }
   .masthead .brand { gap: 8px; font-size: 21px; }
-  .masthead .brand img { width: 20px; height: 20px; }
+  .masthead .brand img { width: 28px; height: 24px; }
   .masthead .desktop-nav { display: none; }
   .masthead .menu-disclosure { display: block; }
   .menu-disclosure summary {

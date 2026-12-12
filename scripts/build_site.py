@@ -36,9 +36,11 @@ class PageLinks(HTMLParser):
 
 def build(output):
     archive = ROOT / "oldversion"
-    if not (archive / "index.html").is_file():
-        raise FileNotFoundError("Missing archived homepage in oldversion/")
-    promoted = promote(ROOT / "static" / "newVersion", output)
+    source = ROOT / "static" / "newVersion"
+    for page in (archive / "index.html", archive / "404.html", source / "404.html"):
+        if not page.is_file():
+            raise FileNotFoundError(f"Missing required site page: {page.relative_to(ROOT)}")
+    promoted = promote(source, output)
     shutil.copytree(archive, output / "oldversion")
     sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     downloads = set()
@@ -65,7 +67,6 @@ def build(output):
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(archive / rel.lower(), target)
 
-    shutil.copyfile(archive / "404.html", output / "404.html")
     headers = (archive / "_headers").read_text(encoding="utf-8").strip()
     archive_headers = (
         "/oldversion/manifest.webmanifest\n  Content-Type: application/manifest+json\n"

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" role="img" aria-labelledby="title">
+  <title id="title">HZ</title>
+  <style>
+    @media (prefers-color-scheme: dark) { .ink { fill: #f3e7d6; } }
+  </style>
+  <g class="ink" fill="#3c2e26">
+    <path d="M.6 12.9 2.8 3 5 2 2.7 12Z"/>
+    <path d="M4.9 12.7 7.2 2.7 9.4 1.6 7 11.7Z"/>
+    <path d="M.3 7.4C4.5 5.4 8.3 5.5 11.6 5.6Q13.5 5.8 15.3 5.2L15.2 6.4 9.3 12.7C11.7 12.4 13.7 13.1 15.8 11.6Q14.5 14.8 11.4 14.4Q8.8 14 6.7 14.5L6.8 13.3 12.5 7.2C9 7.7 5.7 6.3.2 8.5Z"/>
+  </g>
+</svg>
